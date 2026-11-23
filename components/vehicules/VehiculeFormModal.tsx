@@ -9,7 +9,13 @@ import { Field } from "@/components/ui";
 import { api, fichierUrl } from "@/lib/api";
 import { useAction } from "@/lib/useAction";
 import type { OptionsVehicule, Vehicule } from "@/types";
-import { useChauffeursStore, useMesChauffeursStore, useProprietairesStore } from "@/stores";
+import {
+  useChauffeursStore,
+  useMesChauffeursStore,
+  useProprietairesStore,
+  useVehiculesStore,
+  useMesVehiculesStore,
+} from "@/stores";
 import {
   attribuables,
   libelleChauffeur,
@@ -80,6 +86,8 @@ export default function VehiculeFormModal({
   const proprietaires = useProprietairesStore((s) => s.items);
   const tousChauffeurs = useChauffeursStore((s) => s.items);
   const mesChauffeurs = useMesChauffeursStore((s) => s.items);
+  const tousVehicules = useVehiculesStore((s) => s.items);
+  const mesVehicules = useMesVehiculesStore((s) => s.items);
   const enregistrement = useAction();
 
   useEffect(() => {
@@ -104,7 +112,12 @@ export default function VehiculeFormModal({
   }, [editing, mairie]);
 
   // Chauffeurs dont le type conduit le type choisi ; ceux du propriétaire choisi en premier
-  const chauffeurs = attribuables(mairie ? tousChauffeurs : mesChauffeurs, typeId).sort(
+  const chauffeurs = attribuables(
+    mairie ? tousChauffeurs : mesChauffeurs,
+    typeId,
+    null,
+    mairie ? tousVehicules : mesVehicules,
+  ).sort(
     (a, b) =>
       Number(String(b.proprietaire_id) === proprietaireId) -
       Number(String(a.proprietaire_id) === proprietaireId),

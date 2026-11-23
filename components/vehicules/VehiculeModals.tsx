@@ -209,13 +209,16 @@ export const attribuables = (
   chauffeurs: Chauffeur[],
   typeVehiculeId: number | string | null,
   actuelId: number | null = null,
+  vehicules: Vehicule[] = [],
 ) =>
   chauffeurs.filter(
     (c) =>
       !c.est_blackliste &&
       c.statut !== "radie" &&
       Number(c.id) !== Number(actuelId) &&
-      (!typeVehiculeId || Number(c.type_vehicule_id) === Number(typeVehiculeId)),
+      (!typeVehiculeId || Number(c.type_vehicule_id) === Number(typeVehiculeId)) &&
+      // Filtrer les chauffeurs qui n'ont pas de véhicule assigné
+      !vehicules.some((v) => v.chauffeur_actuel_id === c.id)
   );
 
 /** « Jean RAKOTO · CHAUF-0001 (Joker) » */
@@ -240,6 +243,8 @@ export function AttribuerChauffeurModal({
   const mairie = espace === "mairie";
   const tousChauffeurs = useChauffeursStore((s) => s.items);
   const mesChauffeurs = useMesChauffeursStore((s) => s.items);
+  const tousVehicules = useVehiculesStore((s) => s.items);
+  const mesVehicules = useMesVehiculesStore((s) => s.items);
   const action = useAction();
   const { chemin, store } = routesVehicule(espace);
 
@@ -251,6 +256,7 @@ export function AttribuerChauffeurModal({
     mairie ? tousChauffeurs : mesChauffeurs,
     vehicule.type_id,
     vehicule.chauffeur_actuel_id,
+    mairie ? tousVehicules : mesVehicules,
   );
   const typeVehicule = vehicule.type_nom?.toLowerCase() ?? "ce type de véhicule";
 
