@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Layers, ListPlus, Pencil, Plus, Power, Trash2 } from "lucide-react";
+import { Car, FileText, Layers, ListPlus, Pencil, Plus, Power, Trash2 } from "lucide-react";
 import FormModal from "@/components/FormModal";
 import { ConfirmDialog } from "@/components/Modal";
 import { ActifDot, CellTitle, DataTable, Field, RowActions } from "@/components/ui";
@@ -12,6 +12,7 @@ import {
   type CibleDocument,
   type SousTypeDocument,
   type TypeDocument,
+  type TypeVehicule,
   type UniteDuree,
 } from "@/types";
 import { toast, useSousTypesDocumentsStore, useTypesDocumentsStore } from "@/stores";
@@ -34,12 +35,28 @@ export function dureeValidite(t: Pick<TypeDocument, "duree_valeur" | "duree_unit
   return `${t.duree_valeur} ${t.duree_valeur > 1 ? unite.plusieurs : unite.un}`;
 }
 
+/** Libellé affiché pour la cible véhicule : noms des types choisis ou « Tous les véhicules ». */
+function libelleCibleVehicule(t: TypeDocument, typesVehicules: TypeVehicule[]) {
+  if (t.types_vehicules && t.types_vehicules.length > 0) {
+    return t.types_vehicules.map((v) => v.nom).join(", ");
+  }
+  if (t.types_vehicules_noms && t.types_vehicules_noms.length > 0) {
+    return t.types_vehicules_noms.join(", ");
+  }
+  const ids = (t.types_vehicules_ids ?? []).map(Number);
+  if (ids.length === 0) return "Tous les véhicules";
+  return ids
+    .map((id) => typesVehicules.find((v) => Number(v.id) === id)?.nom ?? `#${id}`)
+    .join(", ");
+}
+
 type Props = {
   sousTypes: SousTypeDocument[];
+  typesVehicules: TypeVehicule[];
   onglets: React.ReactNode;
 };
 
-export default function TypesDocumentsTab({ sousTypes, onglets }: Props) {
+export default function TypesDocumentsTab({ sousTypes, typesVehicules, onglets }: Props) {
   const types = useTypesDocumentsStore();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<TypeDocument | null>(null);
@@ -50,6 +67,8 @@ export default function TypesDocumentsTab({ sousTypes, onglets }: Props) {
     sousType: SousTypeDocument | null;
   } | null>(null);
   const [expire, setExpire] = useState(true);
+  const [ciblesSelectionnees, setCiblesSelectionnees] = useState<CibleDocument[]>([]);
+  const [typesVehiculesIds, setTypesVehiculesIds] = useState<number[]>([]);
   const [avecSousTypes, setAvecSousTypes] = useState(false);
   const [lignes, setLignes] = useState<LigneSousType[]>([]);
   const enregistrement = useAction();
@@ -59,10 +78,15 @@ export default function TypesDocumentsTab({ sousTypes, onglets }: Props) {
   const sousTypesDe = (t: TypeDocument) =>
     sousTypes.filter((s) => String(s.type_document_id) === String(t.id));
   const nbSousTypes = (t: TypeDocument) => sousTypesDe(t).length;
+  const vehiculesProposes = typesVehicules.filter(
+    (v) => v.actif || typesVehiculesIds.includes(Number(v.id)),
+  );
 
   function ouvrir(type: TypeDocument | null) {
     setEditing(type);
     setExpire(type ? Boolean(type.duree_valeur) : true);
+    setCiblesSelectionnees(type?.cibles ?? []);
+    setTypesVehiculesIds((type?.types_vehicules_ids ?? []).map(Number));
     const existants = type ? sousTypesDe(type) : [];
     setAvecSousTypes(existants.length > 0);
     setLignes(
@@ -71,6 +95,18 @@ export default function TypesDocumentsTab({ sousTypes, onglets }: Props) {
         : [nouvelleLigne()],
     );
     setFormOpen(true);
+  }
+
+  function basculerCible(cible: CibleDocument) {
+    setCiblesSelectionnees((actuelles) =>
+      actuelles.includes(cible) ? actuelles.filter((c) => c !== cible) : [...actuelles, cible],
+    );
+  }
+
+  function basculerTypeVehicule(id: number) {
+    setTypesVehiculesIds((actuels) =>
+      actuels.includes(id) ? actuels.filter((v) => v !== id) : [...actuels, id],
+    );
   }
 
   const modifierLigne = (cle: number, nom: string) =>
@@ -101,7 +137,7 @@ export default function TypesDocumentsTab({ sousTypes, onglets }: Props) {
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const saisie = new FormData(e.currentTarget);
-    const cibles = saisie.getAll("cibles").map(String) as CibleDocument[];
+    const cibles = ciblesSelectionnees;
     if (cibles.length === 0) {
       toast.error("Choisissez au moins une fiche concernée par ce document");
       return;
@@ -115,6 +151,7 @@ export default function TypesDocumentsTab({ sousTypes, onglets }: Props) {
     const body = {
       nom: String(saisie.get("nom") ?? "").trim(),
       cibles,
+      types_vehicules_ids: cibles.includes("vehicule") ? typesVehiculesIds : [],
       actif: saisie.get("actif") === "on",
       duree_valeur: expire ? Number(saisie.get("duree_valeur")) : null,
       duree_unite: expire ? (String(saisie.get("duree_unite")) as UniteDuree) : null,
@@ -168,7 +205,7 @@ export default function TypesDocumentsTab({ sousTypes, onglets }: Props) {
             render: (t) => <CellTitle title={t.nom} icon={<FileText className="size-5" />} />,
           },
           {
-            label: "Concerne",
+            label: "Cibles",
             render: (t) => (
               <span className="flex flex-wrap gap-1.5">
                 {t.cibles.map((c) => (
@@ -176,7 +213,9 @@ export default function TypesDocumentsTab({ sousTypes, onglets }: Props) {
                     key={c}
                     className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"
                   >
-                    {CIBLES_DOCUMENT[c] ?? c}
+                    {c === "vehicule"
+                      ? libelleCibleVehicule(t, typesVehicules)
+                      : (CIBLES_DOCUMENT[c] ?? c)}
                   </span>
                 ))}
               </span>
@@ -357,7 +396,7 @@ export default function TypesDocumentsTab({ sousTypes, onglets }: Props) {
           </div>
 
           <div>
-            <span className="label-field">Concerne *</span>
+            <span className="label-field">Cibles *</span>
             <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
               {(Object.keys(CIBLES_DOCUMENT) as CibleDocument[]).map((c) => (
                 <label key={c} className="flex items-center gap-2 text-sm">
@@ -365,7 +404,8 @@ export default function TypesDocumentsTab({ sousTypes, onglets }: Props) {
                     type="checkbox"
                     name="cibles"
                     value={c}
-                    defaultChecked={editing?.cibles.includes(c)}
+                    checked={ciblesSelectionnees.includes(c)}
+                    onChange={() => basculerCible(c)}
                     className="size-4 accent-primary"
                   />
                   {CIBLES_DOCUMENT[c]}
@@ -387,6 +427,48 @@ export default function TypesDocumentsTab({ sousTypes, onglets }: Props) {
             </label>
           </div>
         </div>
+
+        {ciblesSelectionnees.includes("vehicule") && (
+          <div className="rounded-md border border-border bg-background p-4">
+            <div className="flex items-center gap-2 text-sm font-semibold text-text-main">
+              <Car className="size-4 text-primary" />
+              Types de véhicules concernés
+            </div>
+
+            {vehiculesProposes.length > 0 ? (
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {vehiculesProposes.map((v) => {
+                  const id = Number(v.id);
+                  return (
+                    <label
+                      key={id}
+                      className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={typesVehiculesIds.includes(id)}
+                        onChange={() => basculerTypeVehicule(id)}
+                        className="size-4 accent-primary"
+                      />
+                      <span>
+                        {v.nom}
+                        {!v.actif ? " (inactif)" : ""}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="mt-2 text-sm text-text-muted">Aucun type de véhicule enregistré.</p>
+            )}
+
+            {typesVehiculesIds.length === 0 && (
+              <p className="mt-2 text-xs text-text-muted">
+                Laisser vide pour appliquer à tous les types de véhicules
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="rounded-md border border-border bg-background p-4">
           <label className="flex items-center gap-2 text-sm font-semibold">

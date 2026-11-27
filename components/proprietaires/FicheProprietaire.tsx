@@ -18,6 +18,7 @@ import {
   Pencil,
   Phone,
   PhoneCall,
+  UsersRound,
   UserRound,
   VenusAndMars,
 } from "lucide-react";
@@ -38,14 +39,25 @@ import { api, fichierUrl, formatDate } from "@/lib/api";
 import { afficherTelephone, formaterCin } from "@/lib/formats";
 import VehiculesLies, { useVehiculesLies } from "@/components/vehicules/VehiculesLies";
 import { peutVoir } from "@/lib/espaces";
-import { STATUTS_FICHE, type HistoriqueStatut, type Proprietaire, type StatutFiche } from "@/types";
-import { useAuthStore } from "@/stores";
+import {
+  STATUTS_CHAUFFEUR,
+  STATUTS_FICHE,
+  type Chauffeur,
+  type HistoriqueStatut,
+  type Proprietaire,
+  type StatutFiche,
+} from "@/types";
+import { useAuthStore, useTypesDocumentsStore } from "@/stores";
+import { StatusDot, DataTable } from "@/components/ui";
 import ChangerStatutModal, { ACTIONS_STATUT, statutDe } from "./ChangerStatutModal";
 import ProprietaireFormModal from "./ProprietaireFormModal";
+import DocumentHistoryList from "@/components/documents/DocumentHistoryList";
+import DocumentsAdministratifs from "@/components/documents/DocumentsAdministratifs";
+import SectionRepliable from "@/components/fiche/SectionRepliable";
 
 export { FicheSkeleton };
 
-type Onglet = "informations" | "historique" | "vehicules";
+type Onglet = "informations" | "historique" | "vehicules" | "chauffeurs" | "documents";
 
 /** Badge coloré du statut de la fiche. */
 function BadgeStatut({ statut }: { statut: StatutFiche }) {
@@ -56,13 +68,19 @@ function BadgeStatut({ statut }: { statut: StatutFiche }) {
 /** Fiche détaillée d'un propriétaire (administration). */
 export default function FicheProprietaire({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const proprietaireId = Number(id);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const voitVehicules = useAuthStore((s) => peutVoir(s.user, "vehicules"));
+  const voitChauffeurs = useAuthStore((s) => peutVoir(s.user, "chauffeurs"));
+  const voitDocuments = useAuthStore((s) => peutVoir(s.user, "documents"));
   const demande = searchParams.get("onglet");
   const onglet: Onglet =
-    demande === "historique" || (demande === "vehicules" && voitVehicules)
+    demande === "historique" ||
+    (demande === "vehicules" && voitVehicules) ||
+    (demande === "chauffeurs" && voitChauffeurs) ||
+    (demande === "documents" && voitDocuments)
       ? demande
       : "informations";
   const { vehicules, erreur: erreurVehicules } = useVehiculesLies(
@@ -75,8 +93,11 @@ export default function FicheProprietaire({ params }: { params: Promise<{ id: st
   const [erreur, setErreur] = useState<string>();
   const [historique, setHistorique] = useState<HistoriqueStatut[] | null>(null);
   const [erreurHistorique, setErreurHistorique] = useState<string>();
+  const [chauffeurs, setChauffeurs] = useState<Chauffeur[] | null>(null);
+  const [erreurChauffeurs, setErreurChauffeurs] = useState<string>();
   const [edition, setEdition] = useState<{ avecCompte: boolean } | null>(null);
   const [nouveauStatut, setNouveauStatut] = useState<StatutFiche | null>(null);
+  const typesDocuments = useTypesDocumentsStore((s) => s.items);
 
   const chargerHistorique = useCallback(() => {
     api<HistoriqueStatut[]>(`/proprietaires/${id}/historique`)
@@ -94,8 +115,38 @@ export default function FicheProprietaire({ params }: { params: Promise<{ id: st
     chargerHistorique();
   }, [id, chargerHistorique]);
 
+  useEffect(() => {
+    if (onglet !== "chauffeurs" || !voitChauffeurs) return;
+    let annule = false;
+    api<Chauffeur[]>(`/chauffeurs?proprietaire_id=${proprietaireId}`)
+      .then((lignes) => {
+        if (!annule) {
+          setErreurChauffeurs(undefined);
+          setChauffeurs(lignes.filter((chauffeur) => Number(chauffeur.proprietaire_id) === proprietaireId));
+        }
+      })
+      .catch((e: Error) => {
+        if (!annule) {
+          setErreurChauffeurs(e.message);
+          setChauffeurs([]);
+        }
+      });
+    return () => {
+      annule = true;
+    };
+  }, [onglet, proprietaireId, voitChauffeurs]);
+
   function changerOnglet(o: string) {
-    if (o !== "informations" && o !== "historique" && o !== "vehicules") return;
+    if (
+      o !== "informations" &&
+      o !== "historique" &&
+      o !== "vehicules" &&
+      o !== "chauffeurs" &&
+      o !== "documents"
+    ) return;
+    if (o === "vehicules" && !voitVehicules) return;
+    if (o === "chauffeurs" && !voitChauffeurs) return;
+    if (o === "documents" && !voitDocuments) return;
     router.replace(o === "informations" ? pathname : `${pathname}?onglet=${o}`, { scroll: false });
   }
 
@@ -114,18 +165,37 @@ export default function FicheProprietaire({ params }: { params: Promise<{ id: st
 
   const statut = statutDe(fiche);
   const nom = `${fiche.prenom} ${fiche.nom.toUpperCase()}`;
+  const typesDocumentsProprietaire = typesDocuments.filter(
+    (type) =>
+      type.actif &&
+      ((type.cibles as string[]).includes("proprietaire") ||
+        (type.cibles as string[]).includes("les_deux")),
+  );
 
   const ONGLETS: OngletFiche<string>[] = [
     { key: "informations", label: "Informations", icon: UserRound },
-    { key: "historique", label: "Historique", icon: History, count: historique?.length },
+    {
+      key: "documents",
+      label: "Documents administratifs",
+      icon: FileCheck2,
+      count: typesDocumentsProprietaire.length,
+      bientot: !voitDocuments,
+    },
     {
       key: "vehicules",
-      label: "Véhicules",
+      label: "Ses véhicules",
       icon: Car,
       count: vehicules?.length,
       bientot: !voitVehicules,
     },
-    { key: "documents", label: "Documents", icon: FileCheck2, bientot: true },
+    {
+      key: "chauffeurs",
+      label: "Ses chauffeurs",
+      icon: UsersRound,
+      count: chauffeurs?.length,
+      bientot: !voitChauffeurs,
+    },
+    { key: "historique", label: "Historique", icon: History, count: historique?.length },
   ];
 
   return (
@@ -215,7 +285,6 @@ export default function FicheProprietaire({ params }: { params: Promise<{ id: st
         </dl>
       </section>
 
-      {/* Onglets : les sections à venir (véhicules, documents…) s'ajoutent ici */}
       <OngletsFiche onglets={ONGLETS} value={onglet} onChange={changerOnglet} />
 
       {onglet === "informations" ? (
@@ -267,14 +336,60 @@ export default function FicheProprietaire({ params }: { params: Promise<{ id: st
         </div>
       ) : onglet === "vehicules" ? (
         <VehiculesLies vehicules={vehicules} erreur={erreurVehicules} masquer="proprietaire" />
-      ) : (
-        <HistoriqueStatuts
-          historique={historique}
-          erreur={erreurHistorique}
-          badge={(s) => <BadgeStatut statut={s} />}
-          tonDe={(s) => STATUTS_FICHE[s]?.tone ?? "muted"}
-          vide={`La fiche est ${STATUTS_FICHE[statut].label.toLowerCase()} depuis son enregistrement.`}
+      ) : onglet === "chauffeurs" ? (
+        <DataTable
+          title="Ses chauffeurs"
+          rows={chauffeurs ?? []}
+          loading={chauffeurs === null && !erreurChauffeurs}
+          error={erreurChauffeurs}
+          columns={[
+            {
+              label: "Chauffeur",
+              render: (chauffeur) => (
+                <Link
+                  href={`/admin/chauffeurs/${chauffeur.id}`}
+                  className="font-semibold text-primary hover:underline"
+                >
+                  {chauffeur.prenom} {chauffeur.nom.toUpperCase()}
+                  <span className="mt-1 block font-mono text-xs text-text-muted">
+                    {chauffeur.identifiant}
+                  </span>
+                </Link>
+              ),
+            },
+            { label: "Type", render: (chauffeur) => chauffeur.type_chauffeur_nom ?? "—" },
+            {
+              label: "Statut",
+              render: (chauffeur) => {
+                const statut = STATUTS_CHAUFFEUR[chauffeur.statut];
+                return <StatusDot tone={statut.tone} label={statut.label} />;
+              },
+            },
+          ]}
         />
+      ) : onglet === "documents" ? (
+        <DocumentsAdministratifs
+          cible="proprietaire"
+          entityId={fiche.id}
+          entityIdentifiant={fiche.identifiant}
+          numeroIdentite={fiche.cin}
+        />
+      ) : (
+        <div className="space-y-4">
+          {voitDocuments && (
+            <SectionRepliable titre="Historique des documents" icon={FileCheck2}>
+              <DocumentHistoryList endpoint={`/documents/historique/proprietaire/${fiche.id}`} />
+            </SectionRepliable>
+          )}
+          <HistoriqueStatuts
+            historique={historique}
+            erreur={erreurHistorique}
+            badge={(s) => <BadgeStatut statut={s} />}
+            tonDe={(s) => STATUTS_FICHE[s]?.tone ?? "muted"}
+            vide={`La fiche est ${STATUTS_FICHE[statut].label.toLowerCase()} depuis son enregistrement.`}
+            repliable
+          />
+        </div>
       )}
 
       {edition && (
@@ -300,6 +415,7 @@ export default function FicheProprietaire({ params }: { params: Promise<{ id: st
           }}
         />
       )}
+
     </div>
   );
 }

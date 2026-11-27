@@ -42,6 +42,7 @@ import Skeleton from "@/components/Skeleton";
 import { Avatar, DataTable, StatusDot } from "@/components/ui";
 import { api, fichierUrl, formatDate } from "@/lib/api";
 import { afficherTelephone } from "@/lib/formats";
+import { peutVoir } from "@/lib/espaces";
 import { useAction } from "@/lib/useAction";
 import {
   AUTORISATIONS_CIRCULATION,
@@ -57,6 +58,9 @@ import {
 } from "@/types";
 import { useAuthStore, useVehiculesStore } from "@/stores";
 import VehiculeFormModal from "./VehiculeFormModal";
+import DocumentsAdministratifs from "@/components/documents/DocumentsAdministratifs";
+import DocumentHistoryList from "@/components/documents/DocumentHistoryList";
+import SectionRepliable from "@/components/fiche/SectionRepliable";
 import {
   ACTIONS_STATUT_VEHICULE,
   AttribuerChauffeurModal,
@@ -66,7 +70,7 @@ import {
   type EspaceVehicule,
 } from "./VehiculeModals";
 
-type Onglet = "informations" | "historique" | "proprietaires" | "chauffeurs";
+type Onglet = "informations" | "documents" | "historique" | "proprietaires" | "chauffeurs";
 type Modale = "formulaire" | "proprietaire" | "chauffeur" | null;
 
 const SOURCES: Record<ProprieteVehicule["source"], string> = {
@@ -163,6 +167,7 @@ export default function FicheVehicule({
   const searchParams = useSearchParams();
   const { chemin, store } = routesVehicule(espace);
   const retour = mairie ? "/admin/vehicules" : "/proprietaire/espace/vehicules";
+  const voitDocuments = useAuthStore((s) => mairie && peutVoir(s.user, "documents"));
 
   const peutModifier = useAuthStore((s) =>
     mairie
@@ -172,7 +177,11 @@ export default function FicheVehicule({
 
   const demande = searchParams.get("onglet");
   const onglet: Onglet =
-    mairie && (demande === "historique" || demande === "proprietaires" || demande === "chauffeurs")
+    mairie &&
+    (demande === "historique" ||
+      demande === "proprietaires" ||
+      demande === "chauffeurs" ||
+      (demande === "documents" && voitDocuments))
       ? demande
       : "informations";
 
@@ -205,6 +214,14 @@ export default function FicheVehicule({
   }, [charger]);
 
   function changerOnglet(o: string) {
+    if (
+      o !== "informations" &&
+      o !== "documents" &&
+      o !== "historique" &&
+      o !== "proprietaires" &&
+      o !== "chauffeurs"
+    ) return;
+    if (o === "documents" && !voitDocuments) return;
     router.replace(o === "informations" ? pathname : `${pathname}?onglet=${o}`, { scroll: false });
   }
 
@@ -250,7 +267,12 @@ export default function FicheVehicule({
 
   const ONGLETS: OngletFiche<string>[] = [
     { key: "informations", label: "Informations", icon: Car },
-    { key: "historique", label: "Historique", icon: History, count: historique.lignes?.length },
+    {
+      key: "documents",
+      label: "Documents administratifs",
+      icon: FileCheck2,
+      bientot: !voitDocuments,
+    },
     {
       key: "proprietaires",
       label: "Propriétaires",
@@ -258,7 +280,7 @@ export default function FicheVehicule({
       count: proprietes.lignes?.length,
     },
     { key: "chauffeurs", label: "Chauffeurs", icon: Contact, count: attributions.lignes?.length },
-    { key: "documents", label: "Documents", icon: FileCheck2, bientot: true },
+    { key: "historique", label: "Historique", icon: History, count: historique.lignes?.length },
   ];
 
   return (
@@ -478,14 +500,30 @@ export default function FicheVehicule({
         </div>
       )}
 
-      {onglet === "historique" && (
-        <HistoriqueStatuts
-          historique={historique.lignes}
-          erreur={historique.erreur}
-          badge={(s) => <BadgeStatut statut={s} />}
-          tonDe={(s) => STATUTS_VEHICULE[s]?.tone ?? "muted"}
-          vide={`Le véhicule est « ${STATUTS_VEHICULE[fiche.statut].label.toLowerCase()} » depuis son enregistrement.`}
+      {onglet === "documents" && mairie && (
+        <DocumentsAdministratifs
+          cible="vehicule"
+          entityId={fiche.id}
+          entityIdentifiant={fiche.identifiant}
         />
+      )}
+
+      {onglet === "historique" && (
+        <div className="space-y-4">
+          {voitDocuments && (
+            <SectionRepliable titre="Historique des documents" icon={FileCheck2}>
+              <DocumentHistoryList endpoint={`/documents/historique/vehicule/${fiche.id}`} />
+            </SectionRepliable>
+          )}
+          <HistoriqueStatuts
+            historique={historique.lignes}
+            erreur={historique.erreur}
+            badge={(s) => <BadgeStatut statut={s} />}
+            tonDe={(s) => STATUTS_VEHICULE[s]?.tone ?? "muted"}
+            vide={`Le véhicule est « ${STATUTS_VEHICULE[fiche.statut].label.toLowerCase()} » depuis son enregistrement.`}
+            repliable
+          />
+        </div>
       )}
 
       {onglet === "proprietaires" &&

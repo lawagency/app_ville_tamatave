@@ -1,20 +1,14 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowRight, History, type LucideIcon } from "lucide-react";
 import Skeleton from "@/components/Skeleton";
-import type { Tone } from "@/components/ui";
+import { StatusBadge, type Tone } from "@/components/ui";
 import { formatDateTime, formatRelative } from "@/lib/api";
+import Pagination from "@/components/table/Pagination";
+import SectionRepliable from "@/components/fiche/SectionRepliable";
 
 /** Éléments communs aux fiches détaillées (propriétaire, chauffeur…). */
-
-const COULEURS: Record<Tone, string> = {
-  primary: "bg-primary/10 text-primary",
-  warning: "bg-accent/20 text-text-main",
-  success: "bg-secondary/15 text-secondary",
-  muted: "bg-text-muted/15 text-text-muted",
-  danger: "bg-danger/10 text-danger",
-};
 
 const POINTS: Record<Tone, string> = {
   primary: "bg-primary",
@@ -34,14 +28,7 @@ export function BadgeTon({
   tone: Tone;
   icon?: LucideIcon;
 }) {
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold ${COULEURS[tone]}`}
-    >
-      {Icon && <Icon className="size-3.5" />}
-      {label}
-    </span>
-  );
+  return <StatusBadge label={label} tone={tone} icon={Icon} />;
 }
 
 export function Carte({
@@ -203,6 +190,7 @@ export function HistoriqueStatuts<S extends string>({
   badge,
   tonDe,
   vide,
+  repliable = false,
 }: {
   historique: LigneHistorique<S>[] | null;
   erreur?: string;
@@ -210,17 +198,15 @@ export function HistoriqueStatuts<S extends string>({
   tonDe: (statut: S) => Tone;
   /** Phrase affichée quand il n'y a encore aucun changement. */
   vide: string;
+  repliable?: boolean;
 }) {
-  return (
-    <Carte
-      titre="Historique des statuts"
-      icon={History}
-      sousTitre={
-        historique
-          ? `${historique.length} changement${historique.length > 1 ? "s" : ""}`
-          : undefined
-      }
-    >
+  const [page, setPage] = useState(1);
+  const pageSize = 5;
+  const pageCount = Math.max(1, Math.ceil((historique?.length ?? 0) / pageSize));
+  const pageActuelle = Math.min(page, pageCount);
+  const lignes = historique?.slice((pageActuelle - 1) * pageSize, pageActuelle * pageSize);
+  const contenu = (
+    <>
       {erreur ? (
         <p className="alert-error m-6">{erreur}</p>
       ) : !historique ? (
@@ -236,11 +222,12 @@ export function HistoriqueStatuts<S extends string>({
           <p className="text-sm">{vide}</p>
         </div>
       ) : (
+        <>
         <ol className="p-6">
-          {historique.map((h, i) => (
+          {lignes?.map((h, i) => (
             <li key={h.id} className="relative flex gap-4 pb-8 last:pb-0">
               {/* Trait vertical qui relie les événements */}
-              {i < historique.length - 1 && (
+              {i < (lignes?.length ?? 0) - 1 && (
                 <span
                   aria-hidden="true"
                   className="absolute left-[7px] top-5 h-full w-0.5 bg-border"
@@ -274,7 +261,25 @@ export function HistoriqueStatuts<S extends string>({
             </li>
           ))}
         </ol>
+        <div className="flex items-center justify-between gap-4 border-t border-border px-6 py-4">
+          <p className="text-sm text-text-muted">
+            {historique.length} changement{historique.length > 1 ? "s" : ""}
+          </p>
+          <Pagination page={pageActuelle} pageCount={pageCount} onChange={setPage} />
+        </div>
+        </>
       )}
+    </>
+  );
+  const titre = "Historique des statuts";
+  const count = historique?.length;
+  return repliable ? (
+    <SectionRepliable titre={titre} icon={History} count={count}>
+      {contenu}
+    </SectionRepliable>
+  ) : (
+    <Carte titre={titre} icon={History} sousTitre={count !== undefined ? `${count} changement${count > 1 ? "s" : ""}` : undefined}>
+      {contenu}
     </Carte>
   );
 }

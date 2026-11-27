@@ -1,19 +1,12 @@
-"use client";
+import type { Metadata } from "next";
 
-import { useEffect } from "react";
-import Toaster from "@/components/Toaster";
-import { useAuthStore } from "@/stores";
+export const metadata: Metadata = {
+  title: "Espace Propriétaire - Ville de Toamasina",
+  description: "Suivez vos véhicules, documents et contrôles sur la plateforme des propriétaires",
+};
 
-/** Plateforme propriétaire : relit la session et affiche les notifications. */
+import ProprietaireLayoutClient from "./ProprietaireLayoutClient";
+
 export default function ProprietaireLayout({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
-    useAuthStore.persist.rehydrate();
-  }, []);
-
-  return (
-    <div className="flex min-h-screen flex-1 flex-col bg-background">
-      {children}
-      <Toaster />
-    </div>
-  );
+  return <ProprietaireLayoutClient>{children}</ProprietaireLayoutClient>;
 }

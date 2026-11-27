@@ -21,6 +21,8 @@ type Props = {
   lienChauffeur?: (id: number) => string;
   /** Colonnes inutiles ici (ex. le propriétaire dans sa propre fiche). */
   masquer?: Colonne[];
+  /** État de la vente active par véhicule, pour distinguer annonce et demande acceptée. */
+  ventesActives?: Record<number, "en_vente" | "en_attente">;
   actions?: (v: Vehicule) => ReactNode;
   toolbar?: ReactNode;
 };
@@ -64,6 +66,7 @@ export default function TableVehicules({
   lienProprietaire,
   lienChauffeur,
   masquer = [],
+  ventesActives = {},
   actions,
   toolbar,
 }: Props) {
@@ -78,8 +81,8 @@ export default function TableVehicules({
             title={v.immatriculation}
             subtitle={
               <>
-                {v.nom && <span className="font-medium text-text-main">{v.nom} · </span>}
-                <code>{v.identifiant}</code>
+                <span className="block truncate font-medium text-text-main">{v.nom ?? "—"}</span>
+                <code className="block truncate">{v.identifiant}</code>
               </>
             }
             photo={fichierUrl(v.photo_chemin)}
@@ -105,11 +108,11 @@ export default function TableVehicules({
       render: (v) => (
         <div>
           <p className="font-medium">{v.type_nom ?? "—"}</p>
-          {v.categorie_nom && <p className="text-xs text-text-muted">{v.categorie_nom}</p>}
+          <p className="text-xs text-text-muted">{v.categorie_nom ?? "—"}</p>
+          <p className="text-xs text-text-muted">{marqueModele(v) ?? "—"}</p>
         </div>
       ),
     },
-    { label: "Marque", render: (v) => marqueModele(v) ?? "—" },
     !masquer.includes("proprietaire") && {
       label: "Propriétaire",
       render: (v) => (
@@ -142,7 +145,25 @@ export default function TableVehicules({
       label: "Statut",
       render: (v) => {
         const { label, tone } = STATUTS_VEHICULE[v.statut] ?? { label: v.statut, tone: "muted" };
-        return <StatusDot tone={tone} label={label} />;
+        const statutVente = ventesActives[v.id] ?? (v.est_a_vendre ? "en_vente" : undefined);
+        const statutVenteAffiche: Record<
+          "en_vente" | "en_attente",
+          { label: string; tone: "primary" | "warning" }
+        > = {
+          en_vente: { label: "En vente", tone: "primary" },
+          en_attente: { label: "Demande d’achat", tone: "warning" },
+        };
+        return (
+          <div className="flex flex-col items-start gap-2">
+            <StatusDot tone={tone} label={label} />
+            {statutVente && (
+              <StatusDot
+                tone={statutVenteAffiche[statutVente].tone}
+                label={statutVenteAffiche[statutVente].label}
+              />
+            )}
+          </div>
+        );
       },
     },
     !masquer.includes("autorisation") && {

@@ -10,7 +10,7 @@ import {
   Pencil,
   type LucideIcon,
 } from "lucide-react";
-import { Avatar, type Tone } from "@/components/ui";
+import { Avatar, StatusBadge, type Tone } from "@/components/ui";
 import { formatDate } from "@/lib/api";
 
 /** Éléments communs aux pages « Mon profil » (propriétaire, chauffeur). */
@@ -264,12 +264,14 @@ export function Stat({
   icon: Icon,
   aide,
   enAvant,
+  statusTone,
 }: {
   label: string;
   valeur: string;
   icon: LucideIcon;
   aide?: string;
   enAvant?: boolean;
+  statusTone?: Tone;
 }) {
   return (
     <div
@@ -286,7 +288,13 @@ export function Stat({
       </span>
       <div className="min-w-0">
         <p className={`text-sm ${enAvant ? "text-white/70" : "text-text-muted"}`}>{label}</p>
-        <p className="mt-1 truncate text-2xl font-bold">{valeur}</p>
+        {statusTone ? (
+          <div className="mt-2">
+            <StatusBadge tone={statusTone} label={valeur} />
+          </div>
+        ) : (
+          <p className="mt-1 truncate text-2xl font-bold">{valeur}</p>
+        )}
         {aide && (
           <p className={`text-xs ${enAvant ? "text-white/60" : "text-text-muted"}`}>{aide}</p>
         )}
@@ -351,7 +359,7 @@ export function CarteStatut({
         >
           <Icon className="size-5" />
         </span>
-        {statut.label}
+        <StatusBadge tone={statut.tone} label={statut.label} />
       </p>
       <p className="mt-3 text-sm text-text-muted">{explication}</p>
     </section>

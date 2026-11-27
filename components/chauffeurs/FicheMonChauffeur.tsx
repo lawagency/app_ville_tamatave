@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   CalendarDays,
   Car,
+  FileCheck2,
   IdCard,
   Mail,
   MapPin,
@@ -18,18 +19,37 @@ import {
   UserMinus,
   UserRound,
 } from "lucide-react";
-import { BadgeTon, Carte, FicheSkeleton, Info, Resume } from "@/components/fiche/FicheElements";
+import {
+  BadgeTon,
+  Carte,
+  FicheSkeleton,
+  Info,
+  OngletsFiche,
+  Resume,
+} from "@/components/fiche/FicheElements";
 import { ConfirmDialog } from "@/components/Modal";
 import PhotoAgrandie from "@/components/PhotoAgrandie";
 import { Avatar } from "@/components/ui";
 import { api, fichierUrl, formatDate } from "@/lib/api";
 import { afficherTelephone, formaterCin } from "@/lib/formats";
 import { useAction } from "@/lib/useAction";
-import { STATUTS_CHAUFFEUR, type Chauffeur } from "@/types";
+import {
+  STATUTS_CHAUFFEUR,
+  type Chauffeur,
+  type Document,
+  type TypeDocument,
+} from "@/types";
 import { useAuthStore, useMesChauffeursStore } from "@/stores";
 import ChauffeurFormModal from "./ChauffeurFormModal";
 import { ACTIONS_STATUT_CHAUFFEUR, nomChauffeur } from "./ChauffeurStatutModals";
 import SituationChauffeur from "./SituationChauffeur";
+import DocumentsAdministratifs from "@/components/documents/DocumentsAdministratifs";
+
+type ApiList<T> = T[] | { data?: T[] };
+
+function listFromResponse<T>(response: ApiList<T>): T[] {
+  return Array.isArray(response) ? response : response.data ?? [];
+}
 
 const RETOUR = "/proprietaire/espace/chauffeurs";
 
@@ -42,6 +62,12 @@ export default function FicheMonChauffeur({ params }: { params: Promise<{ id: st
   const [erreur, setErreur] = useState<string>();
   const [edition, setEdition] = useState(false);
   const [retrait, setRetrait] = useState(false);
+  const [onglet, setOnglet] = useState<"informations" | "documents">("informations");
+  const [documents, setDocuments] = useState<Document[]>([]);
+  const [typesDocuments, setTypesDocuments] = useState<TypeDocument[]>([]);
+  const [chargementDocuments, setChargementDocuments] = useState(false);
+  const [documentsCharges, setDocumentsCharges] = useState(false);
+  const [erreurDocuments, setErreurDocuments] = useState<string>();
   const action = useAction();
 
   const charger = useCallback(
@@ -52,8 +78,30 @@ export default function FicheMonChauffeur({ params }: { params: Promise<{ id: st
     [id],
   );
 
+  const chargerDocuments = useCallback(async () => {
+    setChargementDocuments(true);
+    setErreurDocuments(undefined);
+    try {
+      const [documentsResponse, typesResponse] = await Promise.all([
+        api<ApiList<Document>>(`/documents/mes-chauffeurs/${id}/documents`),
+        api<ApiList<TypeDocument>>("/documents/mes-documents/types"),
+      ]);
+      setDocuments(listFromResponse(documentsResponse));
+      setTypesDocuments(listFromResponse(typesResponse));
+    } catch (e) {
+      setErreurDocuments(
+        e instanceof Error ? e.message : "Impossible de charger les documents du chauffeur.",
+      );
+      setDocuments([]);
+      setTypesDocuments([]);
+    } finally {
+      setChargementDocuments(false);
+      setDocumentsCharges(true);
+    }
+  }, [id]);
+
   useEffect(() => {
-    charger();
+    void Promise.resolve().then(charger);
   }, [charger]);
 
   async function onRetrait() {
@@ -177,6 +225,34 @@ export default function FicheMonChauffeur({ params }: { params: Promise<{ id: st
         </dl>
       </section>
 
+      <OngletsFiche
+        onglets={[
+          { key: "informations", label: "Informations", icon: UserRound },
+          { key: "documents", label: "Documents administratifs", icon: FileCheck2 },
+        ]}
+        value={onglet}
+        onChange={(nouvelOnglet) => {
+          setOnglet(nouvelOnglet);
+          if (nouvelOnglet === "documents" && !documentsCharges) {
+            void chargerDocuments();
+          }
+        }}
+      />
+
+      {onglet === "documents" ? (
+        <DocumentsAdministratifs
+          cible="chauffeur"
+          entityId={fiche.id}
+          entityIdentifiant={fiche.identifiant}
+          numeroIdentite={fiche.cin}
+          documentsDisponibles={documents}
+          typesDisponibles={typesDocuments}
+          chargementExterne={chargementDocuments}
+          erreurExterne={erreurDocuments}
+          soumissionProprietaire
+          onSaved={chargerDocuments}
+        />
+      ) : (
       <div className="grid gap-6 lg:grid-cols-2">
         <Carte titre="Identité" icon={UserRound}>
           <dl className="grid gap-6 p-6 sm:grid-cols-2">
@@ -209,6 +285,7 @@ export default function FicheMonChauffeur({ params }: { params: Promise<{ id: st
           </p>
         </Carte>
       </div>
+      )}
 
       {edition && (
         <ChauffeurFormModal

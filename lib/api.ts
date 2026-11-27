@@ -1,4 +1,5 @@
 import { useAuthStore } from "@/stores/authStore";
+import { authRoutes } from "@/lib/apiRoutes";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -29,7 +30,7 @@ export async function api<T>(path: string, method: Method = "GET", body?: unknow
     body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
   });
 
-  if (res.status === 401 && path !== "/auth/login") logout();
+  if (res.status === 401 && path !== authRoutes.login) logout();
 
   const data = await res.json().catch(() => null);
   if (!res.ok) {

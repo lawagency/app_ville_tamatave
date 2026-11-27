@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 
 export type Tone = "primary" | "success" | "warning" | "danger" | "muted";
 
@@ -11,6 +12,13 @@ const DOT: Record<Tone, string> = {
 };
 
 const BAR = DOT;
+const BADGE: Record<Tone, string> = {
+  primary: "badge-primary",
+  success: "badge-success",
+  warning: "badge-warning",
+  danger: "badge-danger",
+  muted: "badge-muted",
+};
 
 function initiales(texte: string) {
   return texte
@@ -65,14 +73,27 @@ export function CellTitle({ title, subtitle, icon, photo }: CellTitleProps) {
   );
 }
 
-/** Statut : point de couleur + libellé (la couleur n'est jamais seule). */
-export function StatusDot({ tone, label }: { tone: Tone; label: string }) {
+/** Badge de statut partagé : même palette dans les listes, fiches et espaces. */
+export function StatusBadge({
+  tone,
+  label,
+  icon: Icon,
+}: {
+  tone: Tone;
+  label: string;
+  icon?: LucideIcon;
+}) {
   return (
-    <span className="inline-flex items-center gap-2">
-      <span className={`size-2 rounded-full ${DOT[tone]}`} />
+    <span className={`badge inline-flex items-center gap-1.5 whitespace-nowrap ${BADGE[tone]}`}>
+      {Icon && <Icon className="size-3.5" />}
       {label}
     </span>
   );
+}
+
+/** Compatibilité avec les usages existants : affiche maintenant le badge partagé. */
+export function StatusDot({ tone, label }: { tone: Tone; label: string }) {
+  return <StatusBadge tone={tone} label={label} />;
 }
 
 export function ActifDot({ actif }: { actif: boolean }) {

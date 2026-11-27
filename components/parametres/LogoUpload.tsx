@@ -60,7 +60,7 @@ export default function LogoUpload({
   const affiche = fichier && apercu ? apercu : retire ? null : actuel;
 
   return (
-    <div className="flex flex-col items-center gap-4 text-center">
+    <div className="flex items-center gap-3">
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -73,16 +73,17 @@ export default function LogoUpload({
           choisir(e.dataTransfer.files[0]);
         }}
         onClick={() => inputRef.current?.click()}
-        className={`flex size-44 cursor-pointer items-center justify-center overflow-hidden rounded-md border-2 border-dashed bg-background transition-colors ${
+        className={`flex size-24 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[var(--radius-md)] border-2 border-dashed bg-background transition-colors ${
           survol ? "border-primary bg-primary/5" : "border-border hover:border-primary"
         }`}
+        aria-label="Choisir le logo de la mairie"
       >
         {affiche ? (
           // eslint-disable-next-line @next/next/no-img-element -- image servie par l'API ou aperçu local
-          <img src={affiche} alt="Logo de la mairie" className="size-full object-contain p-3" />
+          <img src={affiche} alt="Logo de la mairie" className="size-full object-contain p-2" />
         ) : (
           <div className="flex flex-col items-center gap-2 text-text-muted">
-            <Landmark className="size-10" strokeWidth={1.5} />
+            <Landmark className="size-6" strokeWidth={1.5} />
             <span className="text-xs">Aucun logo</span>
           </div>
         )}
@@ -96,52 +97,46 @@ export default function LogoUpload({
         onChange={(e) => choisir(e.target.files?.[0])}
       />
 
-      <div className="flex flex-nowrap justify-center gap-2">
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="btn-ghost inline-flex items-center gap-2 whitespace-nowrap px-3 text-sm"
-        >
-          <ImageUp className="size-4" />
-          {affiche ? "Changer" : "Choisir une image"}
-        </button>
-        {affiche && (
+      <div className="min-w-0 space-y-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={retirer}
-            className="btn-ghost inline-flex items-center gap-2 whitespace-nowrap px-3 text-sm text-danger"
+            onClick={() => inputRef.current?.click()}
+            className="btn-ghost inline-flex items-center gap-2 px-3 text-sm"
           >
-            <Trash2 className="size-4" />
-            Retirer
+            <ImageUp className="size-4" />
+            {affiche ? "Changer" : "Choisir"}
           </button>
-        )}
-        {retire && actuel && (
-          <button
-            type="button"
-            onClick={annulerRetrait}
-            className="btn-ghost inline-flex items-center gap-2 whitespace-nowrap px-3 text-sm"
-          >
-            <Undo2 className="size-4" />
-            Annuler
-          </button>
-        )}
-      </div>
+          {affiche && (
+            <button
+              type="button"
+              onClick={retirer}
+              className="btn-ghost inline-flex items-center gap-2 px-3 text-sm text-danger"
+            >
+              <Trash2 className="size-4" />
+              Retirer
+            </button>
+          )}
+          {retire && actuel && (
+            <button
+              type="button"
+              onClick={annulerRetrait}
+              className="btn-ghost inline-flex items-center gap-2 px-3 text-sm"
+            >
+              <Undo2 className="size-4" />
+              Annuler
+            </button>
+          )}
+        </div>
 
-      <p className="text-xs text-text-muted">
-        {fichier ? (
-          <>
-            <span className="font-medium text-text-main">{fichier.name}</span>
-            <br />
-            sera envoyé à l&apos;enregistrement.
-          </>
-        ) : (
-          <>
-            PNG, JPEG, WebP ou SVG.
-            <br />
-            Glissez l&apos;image ici ou cliquez sur le cadre.
-          </>
-        )}
-      </p>
+        <p className="break-all text-xs text-text-muted">
+          {fichier
+            ? `${fichier.name} · envoyé à l’enregistrement`
+            : affiche
+              ? "PNG, JPEG, WebP ou SVG."
+              : "PNG, JPEG, WebP ou SVG · Glissez l’image ici ou choisissez-la."}
+        </p>
+      </div>
     </div>
   );
 }

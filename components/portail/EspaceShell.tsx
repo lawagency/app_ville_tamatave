@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, X, type LucideIcon } from "lucide-react";
+import { Bell, LogOut, Menu, X, type LucideIcon } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Avatar } from "@/components/ui";
 import { fichierUrl } from "@/lib/api";
 import { peutVoir } from "@/lib/espaces";
-import { useAuthStore } from "@/stores";
+import NotificationsPanel from "@/components/layout/NotificationsPanel";
+import { activerSonAlertes } from "@/stores/toastStore";
+import { useAlertesStore, useAuthStore, useUiStore } from "@/stores";
 import type { Portail } from "./portails";
 
 export type LienEspace = {
@@ -123,10 +125,15 @@ export default function EspaceShell({ portail, liens, fiche, charger, vider, chi
   const user = useAuthStore((s) => s.user);
   const autorise = user?.role === portail.role;
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const setNotificationsOpen = useUiStore((s) => s.setNotificationsOpen);
+  const nonLues = useAlertesStore(
+    (s) => s.items.filter((alerte) => alerte.statut === "nouvelle" && !alerte.lu).length,
+  );
+  const voitAlertes = peutVoir(user, "mes_alertes");
 
   useEffect(() => {
-    if (hydrated && !autorise) router.replace(`${portail.base}/login`);
-  }, [hydrated, autorise, router, portail.base]);
+    if (hydrated && !autorise) router.replace("/login");
+  }, [hydrated, autorise, router]);
 
   useEffect(() => {
     if (!autorise) return;
@@ -134,6 +141,34 @@ export default function EspaceShell({ portail, liens, fiche, charger, vider, chi
     // Les droits du rôle (page Rôles) peuvent avoir changé depuis la connexion
     useAuthStore.getState().rafraichir();
   }, [autorise, charger]);
+
+  useEffect(() => {
+    if (!autorise || !voitAlertes) return;
+    const actualiser = (notifierNouvelles: boolean) => {
+      if (document.visibilityState === "visible") {
+        void useAlertesStore.getState().fetchAll({ notifierNouvelles });
+      }
+    };
+    const activerAudioAuGeste = () => {
+      activerSonAlertes();
+      document.removeEventListener("pointerdown", activerAudioAuGeste);
+      document.removeEventListener("keydown", activerAudioAuGeste);
+    };
+    const actualiserAuRetour = () => actualiser(true);
+    void Promise.resolve().then(() => actualiser(false));
+    const intervalle = window.setInterval(() => actualiser(true), 30_000);
+    document.addEventListener("visibilitychange", actualiserAuRetour);
+    window.addEventListener("focus", actualiserAuRetour);
+    document.addEventListener("pointerdown", activerAudioAuGeste);
+    document.addEventListener("keydown", activerAudioAuGeste);
+    return () => {
+      window.clearInterval(intervalle);
+      document.removeEventListener("visibilitychange", actualiserAuRetour);
+      window.removeEventListener("focus", actualiserAuRetour);
+      document.removeEventListener("pointerdown", activerAudioAuGeste);
+      document.removeEventListener("keydown", activerAudioAuGeste);
+    };
+  }, [autorise, voitAlertes]);
 
   if (!hydrated || !autorise) return null;
 
@@ -198,6 +233,24 @@ export default function EspaceShell({ portail, liens, fiche, charger, vider, chi
               VT
             </span>
           </div>
+          {voitAlertes && (
+            <button
+              onClick={() => {
+                activerSonAlertes();
+                setNotificationsOpen(true);
+                void useAlertesStore.getState().fetchAll({ notifierNouvelles: true });
+              }}
+              className="icon-btn relative"
+              aria-label="Notifications"
+            >
+              <Bell className="size-5" />
+              {nonLues > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
+                  {nonLues}
+                </span>
+              )}
+            </button>
+          )}
           <ThemeToggle className="icon-btn ml-auto" />
           <Link
             href={`${portail.base}/espace/profil`}
@@ -217,6 +270,7 @@ export default function EspaceShell({ portail, liens, fiche, charger, vider, chi
         </header>
         <main className="flex-1 px-6 py-8 lg:px-10">{children}</main>
       </div>
+      <NotificationsPanel />
     </div>
   );
 }

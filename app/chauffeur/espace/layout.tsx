@@ -9,7 +9,7 @@ const LIENS: LienEspace[] = [
   { href: "/chauffeur/espace", label: "Tableau de bord", icon: LayoutDashboard },
   { href: "/chauffeur/espace/profil", label: "Mon profil", icon: UserRound },
   { href: "/chauffeur/espace/vehicules", label: "Mes véhicules", icon: Car },
-  { href: "#documents", label: "Mes documents", icon: FileCheck2, bientot: true },
+  { href: "/chauffeur/espace/documents", label: "Mes documents", icon: FileCheck2 },
   { href: "#controles", label: "Mes contrôles", icon: QrCode, bientot: true },
 ];
 

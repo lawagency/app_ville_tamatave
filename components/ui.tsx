@@ -5,7 +5,15 @@ export { default as Pagination } from "./table/Pagination";
 export { default as FilterTabs, type FilterTab } from "./table/FilterTabs";
 export { default as RowActions, type RowAction } from "./table/RowActions";
 export { default as DetailPanel, type DetailItem } from "./table/DetailPanel";
-export { ActifDot, Avatar, CellTitle, Progress, StatusDot, type Tone } from "./table/cells";
+export {
+  ActifDot,
+  Avatar,
+  CellTitle,
+  Progress,
+  StatusBadge,
+  StatusDot,
+  type Tone,
+} from "./table/cells";
 
 type PageHeaderProps = {
   title: string;

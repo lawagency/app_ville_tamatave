@@ -1,0 +1,6 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - heading "Ville de Toamasina" [level=1] [ref=e4]
+      - paragraph [ref=e5]: Portail public — en construction
+  - button "Open Next.js Dev Tools" [ref=e11] [cursor=pointer]

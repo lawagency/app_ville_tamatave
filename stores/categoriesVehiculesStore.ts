@@ -1,5 +1,6 @@
 import { createCrudStore } from "./createCrudStore";
+import { categoriesVehiculesRoutes } from "@/lib/apiRoutes";
 import type { CategorieVehicule } from "@/types";
 
 export const useCategoriesVehiculesStore =
-  createCrudStore<CategorieVehicule>("/categories-vehicules");
+  createCrudStore<CategorieVehicule>(categoriesVehiculesRoutes.list);

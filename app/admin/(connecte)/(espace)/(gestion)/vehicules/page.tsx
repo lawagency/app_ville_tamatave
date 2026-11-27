@@ -16,6 +16,7 @@ import {
 import { ConfirmDialog } from "@/components/Modal";
 import { FilterTabs, PageHeader, RowActions } from "@/components/ui";
 import TableVehicules from "@/components/vehicules/TableVehicules";
+import VentesAdminPanel from "@/components/ventes-vehicules/VentesAdminPanel";
 import VehiculeFormModal from "@/components/vehicules/VehiculeFormModal";
 import {
   AttribuerChauffeurModal,
@@ -23,9 +24,11 @@ import {
   ChangerStatutVehiculeModal,
 } from "@/components/vehicules/VehiculeModals";
 import { api } from "@/lib/api";
+import { peutVoir } from "@/lib/espaces";
+import { chargerVentes, ventesActivesParVehicule } from "@/lib/ventesVehicules";
 import { useAction } from "@/lib/useAction";
 import type { Vehicule } from "@/types";
-import { useVehiculesStore } from "@/stores";
+import { useAuthStore, useVehiculesStore } from "@/stores";
 
 type Filtre = "tous" | "en_regle" | "a_verifier" | "bloques";
 
@@ -44,17 +47,46 @@ type Modale =
 
 export default function VehiculesPage() {
   const router = useRouter();
+  const user = useAuthStore((s) => s.user);
   const vehicules = useVehiculesStore();
+  const voitVehicules = peutVoir(user, "vehicules");
+  const voitVentes = peutVoir(user, "ventes_vehicules");
+  const [section, setSection] = useState<"vehicules" | "ventes">(
+    voitVehicules ? "vehicules" : "ventes",
+  );
   const [search, setSearch] = useState("");
   const [filtre, setFiltre] = useState<Filtre>("tous");
+  const [venteStatuts, setVenteStatuts] = useState<Record<number, "en_vente" | "en_attente">>({});
+  const [ventesError, setVentesError] = useState<string>();
   const [modale, setModale] = useState<Modale | null>(null);
   const [deleting, setDeleting] = useState<Vehicule | null>(null);
   const suppression = useAction();
   const action = useAction();
 
   useEffect(() => {
-    useVehiculesStore.getState().fetchAll();
-  }, []);
+    if (voitVehicules) useVehiculesStore.getState().fetchAll({ force: true });
+  }, [voitVehicules]);
+
+  useEffect(() => {
+    if (section !== "vehicules" || !voitVentes) return;
+    let annule = false;
+    void chargerVentes("/ventes-vehicules")
+      .then((ventes) => {
+        if (annule) return;
+        setVentesError(undefined);
+        setVenteStatuts(ventesActivesParVehicule(ventes));
+      })
+      .catch((e: unknown) => {
+        if (!annule) {
+          setVentesError(
+            e instanceof Error ? e.message : "Impossible de charger les statuts de vente.",
+          );
+        }
+      });
+    return () => {
+      annule = true;
+    };
+  }, [section, voitVentes]);
 
   const q = search.trim().toLowerCase();
   const compact = q.replace(/\s/g, "");
@@ -93,101 +125,140 @@ export default function VehiculesPage() {
 
   const fermer = () => setModale(null);
 
+  if (!voitVehicules && !voitVentes) {
+    return <p className="alert-info">Vous n&apos;avez pas accès à la gestion des véhicules.</p>;
+  }
+
   return (
     <>
       <PageHeader
-        title="Véhicules"
-        subtitle="Véhicules enregistrés, leur propriétaire et leur chauffeur"
+        title={section === "vehicules" ? "Véhicules" : "Ventes de véhicules"}
+        subtitle={
+          section === "vehicules"
+            ? "Véhicules enregistrés, leur propriétaire et leur chauffeur"
+            : "Suivez les annonces, demandes d’achat et décisions de la mairie."
+        }
         action={
-          <button
-            onClick={() => setModale({ type: "formulaire", vehicule: null })}
-            className="btn-primary flex items-center gap-2"
-          >
-            <Plus className="size-4" />
-            Nouveau véhicule
-          </button>
+          section === "vehicules" && voitVehicules ? (
+            <button
+              onClick={() => setModale({ type: "formulaire", vehicule: null })}
+              className="btn-primary flex items-center gap-2"
+            >
+              <Plus className="size-4" />
+              Nouveau véhicule
+            </button>
+          ) : undefined
         }
       />
 
-      <TableVehicules
-        loading={vehicules.loading}
-        error={vehicules.error}
-        rows={rows}
-        lien={ficheDe}
-        lienProprietaire={(id) => `/admin/proprietaires/${id}`}
-        lienChauffeur={(id) => `/admin/chauffeurs/${id}`}
-        toolbar={
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <FilterTabs
-              value={filtre}
-              onChange={setFiltre}
-              tabs={[
-                { key: "tous", label: "Tous", count: compte("tous"), tone: "primary" },
-                { key: "en_regle", label: "En règle", count: compte("en_regle"), tone: "success" },
-                {
-                  key: "a_verifier",
-                  label: "À vérifier",
-                  count: compte("a_verifier"),
-                  tone: "warning",
-                },
-                { key: "bloques", label: "Bloqués", count: compte("bloques"), tone: "danger" },
-              ]}
-            />
-            <div className="relative w-full max-w-md">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Immatriculation, nom, identifiant, marque, propriétaire…"
-                className="input-field pl-9"
-              />
-            </div>
-          </div>
-        }
-        actions={(v) => (
-          <RowActions
-            actions={[
-              { label: "Voir la fiche", icon: Eye, onClick: () => router.push(ficheDe(v)) },
-              {
-                label: "Modifier",
-                icon: Pencil,
-                onClick: () => setModale({ type: "formulaire", vehicule: v }),
-              },
-              {
-                label: v.proprietaire_actuel_id
-                  ? "Changer de propriétaire"
-                  : "Attribuer un propriétaire",
-                icon: UserRoundPen,
-                onClick: () => setModale({ type: "proprietaire", vehicule: v }),
-              },
-              {
-                label: v.chauffeur_actuel_id ? "Changer de chauffeur" : "Attribuer un chauffeur",
-                icon: UserCog,
-                onClick: () => setModale({ type: "chauffeur", vehicule: v }),
-              },
-              {
-                label: "Retirer le chauffeur",
-                icon: UserMinus,
-                visible: !!v.chauffeur_actuel_id,
-                onClick: () => retirerChauffeur(v),
-              },
-              // Un seul choix : le nouveau statut se sélectionne dans la fenêtre (8 statuts)
-              {
-                label: "Changer le statut",
-                icon: ArrowRightLeft,
-                onClick: () => setModale({ type: "statut", vehicule: v }),
-              },
-              {
-                label: "Supprimer",
-                icon: Trash2,
-                variant: "danger",
-                onClick: () => setDeleting(v),
-              },
+      {voitVehicules && voitVentes ? (
+        <div className="mb-4">
+          <FilterTabs
+            value={section}
+            onChange={setSection}
+            tabs={[
+              { key: "vehicules", label: "Parc de véhicules", tone: "primary" },
+              { key: "ventes", label: "Ventes et demandes d’achat", tone: "warning" },
             ]}
           />
-        )}
-      />
+        </div>
+      ) : null}
+
+      {section === "ventes" && voitVentes ? (
+        <VentesAdminPanel />
+      ) : voitVehicules ? (
+        <>
+          {ventesError && <p className="alert-error mb-4">{ventesError}</p>}
+          <TableVehicules
+            loading={vehicules.loading}
+            error={vehicules.error}
+            rows={rows}
+            ventesActives={venteStatuts}
+            lien={ficheDe}
+            lienProprietaire={(id) => `/admin/proprietaires/${id}`}
+            lienChauffeur={(id) => `/admin/chauffeurs/${id}`}
+            toolbar={
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <FilterTabs
+                  value={filtre}
+                  onChange={setFiltre}
+                  tabs={[
+                    { key: "tous", label: "Tous", count: compte("tous"), tone: "primary" },
+                    {
+                      key: "en_regle",
+                      label: "En règle",
+                      count: compte("en_regle"),
+                      tone: "success",
+                    },
+                    {
+                      key: "a_verifier",
+                      label: "À vérifier",
+                      count: compte("a_verifier"),
+                      tone: "warning",
+                    },
+                    { key: "bloques", label: "Bloqués", count: compte("bloques"), tone: "danger" },
+                  ]}
+                />
+                <div className="relative w-full max-w-md">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" />
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Immatriculation, nom, identifiant, marque, propriétaire…"
+                    className="input-field pl-9"
+                  />
+                </div>
+              </div>
+            }
+            actions={(v) => (
+              <RowActions
+                actions={[
+                  { label: "Voir la fiche", icon: Eye, onClick: () => router.push(ficheDe(v)) },
+                  {
+                    label: "Modifier",
+                    icon: Pencil,
+                    onClick: () => setModale({ type: "formulaire", vehicule: v }),
+                  },
+                  {
+                    label: v.proprietaire_actuel_id
+                      ? "Changer de propriétaire"
+                      : "Attribuer un propriétaire",
+                    icon: UserRoundPen,
+                    onClick: () => setModale({ type: "proprietaire", vehicule: v }),
+                  },
+                  {
+                    label: v.chauffeur_actuel_id
+                      ? "Changer de chauffeur"
+                      : "Attribuer un chauffeur",
+                    icon: UserCog,
+                    onClick: () => setModale({ type: "chauffeur", vehicule: v }),
+                  },
+                  {
+                    label: "Retirer le chauffeur",
+                    icon: UserMinus,
+                    visible: !!v.chauffeur_actuel_id,
+                    onClick: () => retirerChauffeur(v),
+                  },
+                  {
+                    label: "Changer le statut",
+                    icon: ArrowRightLeft,
+                    onClick: () => setModale({ type: "statut", vehicule: v }),
+                  },
+                  {
+                    label: "Supprimer",
+                    icon: Trash2,
+                    variant: "danger",
+                    onClick: () => setDeleting(v),
+                  },
+                ]}
+              />
+            )}
+          />
+        </>
+      ) : (
+        <p className="alert-info">Vous n&apos;avez pas accès au parc des véhicules.</p>
+      )}
 
       {modale?.type === "formulaire" && (
         <VehiculeFormModal

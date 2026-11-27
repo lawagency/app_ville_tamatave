@@ -12,7 +12,7 @@ export default function Sidebar() {
   const collapsed = useUiStore((s) => s.sidebarCollapsed);
   const espaces = useEspaces();
   const espace = espaceDuChemin(espaces, pathname);
-  const liens = espace?.links ?? [];
+  const liens = espace?.links.filter((l) => !l.masquerNavigation) ?? [];
   const principaux = liens.filter((l) => !l.section);
   const configuration = liens.filter((l) => l.section === "configuration");
 

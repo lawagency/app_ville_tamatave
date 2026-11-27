@@ -1,19 +1,12 @@
-"use client";
+import type { Metadata } from "next";
 
-import { useEffect } from "react";
-import Toaster from "@/components/Toaster";
-import { useAuthStore } from "@/stores";
+export const metadata: Metadata = {
+  title: "Espace Chauffeur - Ville de Toamasina",
+  description: "Suivez votre dossier, vos véhicules et vos contrôles sur la plateforme des chauffeurs",
+};
 
-/** Plateforme chauffeur : relit la session et affiche les notifications. */
+import ChauffeurLayoutClient from "./ChauffeurLayoutClient";
+
 export default function ChauffeurLayout({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
-    useAuthStore.persist.rehydrate();
-  }, []);
-
-  return (
-    <div className="flex min-h-screen flex-1 flex-col bg-background">
-      {children}
-      <Toaster />
-    </div>
-  );
+  return <ChauffeurLayoutClient>{children}</ChauffeurLayoutClient>;
 }

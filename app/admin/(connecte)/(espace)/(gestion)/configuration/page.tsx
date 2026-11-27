@@ -44,8 +44,10 @@ export default function ConfigurationPage() {
     // Les types de documents servent aussi au formulaire et au filtre des sous-types
     if (voit.types) useTypesDocumentsStore.getState().fetchAll();
     if (voit.sous_types) useSousTypesDocumentsStore.getState().fetchAll();
-    // Les types de véhicules servent aussi au formulaire des types de chauffeurs
-    if (voit.types_vehicules || voit.types_chauffeurs) useTypesVehiculesStore.getState().fetchAll();
+    // Les types de véhicules servent aussi au formulaire des types de documents et des types de chauffeurs
+    if (voit.types || voit.types_vehicules || voit.types_chauffeurs) {
+      useTypesVehiculesStore.getState().fetchAll();
+    }
     if (voit.categories_vehicules) useCategoriesVehiculesStore.getState().fetchAll();
     if (voit.types_chauffeurs) useTypesChauffeursStore.getState().fetchAll();
   }, [
@@ -91,7 +93,13 @@ export default function ConfigurationPage() {
         subtitle="Documents demandés, véhicules et types de chauffeurs"
       />
 
-      {onglet === "types" && <TypesDocumentsTab sousTypes={sousTypes} onglets={onglets} />}
+      {onglet === "types" && (
+        <TypesDocumentsTab
+          sousTypes={sousTypes}
+          typesVehicules={typesVehicules.items}
+          onglets={onglets}
+        />
+      )}
       {onglet === "sous_types" && <SousTypesDocumentsTab types={types} onglets={onglets} />}
       {onglet === "types_vehicules" && (
         <ListeSimpleTab

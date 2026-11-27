@@ -1,8 +1,11 @@
 import {
   Car,
+  BadgeDollarSign,
   ClipboardCheck,
   Contact,
+  FileText,
   Home,
+  QrCode,
   ScrollText,
   Settings2,
   Siren,
@@ -13,6 +16,7 @@ import {
   TrafficCone,
   UserRound,
   Users,
+  Bell,
   type LucideIcon,
 } from "lucide-react";
 import { useAuthStore } from "@/stores";
@@ -26,6 +30,8 @@ export type NavLink = {
   module?: string;
   /** Autres modules gérés dans la même page ; l'un d'eux suffit à l'ouvrir. */
   sousModules?: string[];
+  /** Module utilisé dans la matrice des permissions, sans lien visible dans le menu. */
+  masquerNavigation?: boolean;
   /** `configuration` : lien rangé à part, en bas du menu. */
   section?: "configuration";
 };
@@ -56,7 +62,8 @@ export const ESPACES: Espace[] = [
   {
     id: "gestion",
     titre: "Gestion quotidienne",
-    description: "Suivi des propriétaires, des véhicules et des contrôles sur le terrain.",
+    description:
+      "Suivi des propriétaires, des véhicules, des documents et des contrôles sur le terrain.",
     icon: TrafficCone,
     couleur: {
       tuile: "bg-secondary text-white",
@@ -67,13 +74,29 @@ export const ESPACES: Espace[] = [
     links: [
       { href: "/admin/dashboard", label: "Tableau de bord", icon: LayoutDashboard },
       {
+        href: "/admin/dashboard",
+        label: "Alertes et notifications",
+        icon: LayoutDashboard,
+        module: "alertes",
+        sousModules: ["mes_alertes"],
+        masquerNavigation: true,
+      },
+      {
         href: "/admin/proprietaires",
         label: "Propriétaires",
         icon: UserRound,
         module: "proprietaires",
       },
       { href: "/admin/chauffeurs", label: "Chauffeurs", icon: Contact, module: "chauffeurs" },
-      { href: "/admin/vehicules", label: "Véhicules", icon: Car, module: "vehicules" },
+      {
+        href: "/admin/vehicules",
+        label: "Véhicules",
+        icon: Car,
+        module: "vehicules",
+        sousModules: ["ventes_vehicules"],
+      },
+      { href: "/admin/documents", label: "Documents", icon: FileText, module: "documents" },
+      { href: "/admin/qr-codes", label: "QR codes", icon: QrCode, module: "qr_codes" },
       { href: "/admin/controles", label: "Contrôles", icon: ClipboardCheck, module: "controles" },
       {
         href: "/admin/configuration",
@@ -86,6 +109,21 @@ export const ESPACES: Espace[] = [
           "categories_vehicules",
           "types_chauffeurs",
         ],
+        section: "configuration",
+      },
+
+      {
+        href: "/admin/autorisation-circulation",
+        label: "Autorisation de circulation",
+        icon: ShieldCheck,
+        module: "parametres_autorisation_circulation",
+        section: "configuration",
+      },
+      {
+        href: "/admin/parametres/alertes",
+        label: "Paramètres des alertes",
+        icon: Bell,
+        module: "parametres_alertes",
         section: "configuration",
       },
     ],
@@ -151,13 +189,29 @@ export const ESPACE_PROPRIETAIRE: Espace = {
       icon: Car,
       module: "mes_vehicules",
     },
+    {
+      href: "/proprietaire/espace/ventes",
+      label: "Véhicules en vente",
+      icon: BadgeDollarSign,
+      module: "mes_ventes",
+    },
+    {
+      href: "/proprietaire/espace/documents",
+      label: "Mes documents",
+      icon: FileText,
+      module: "mes_documents",
+    },
   ],
 };
 
-export function peutVoir(user: SessionUser | null, module: string) {
+export function peutFaire(user: SessionUser | null, module: string, action: string) {
   if (!user) return false;
   if (user.role === "super_admin") return true;
-  return user.permissions?.[module]?.voir === true;
+  return user.permissions?.[module]?.[action] === true;
+}
+
+export function peutVoir(user: SessionUser | null, module: string) {
+  return peutFaire(user, module, "voir");
 }
 
 /** Espaces accessibles, avec seulement les liens autorisés. */

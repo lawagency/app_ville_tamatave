@@ -47,7 +47,13 @@ export default function EspaceTableauDeBord() {
         <Stat label="Profil complété" valeur={`${pct} %`} icon={ClipboardList} />
         <Stat label="Véhicules" valeur="—" icon={Car} aide="Bientôt disponible" />
         <Stat label="Contrôles" valeur="—" icon={QrCode} aide="Bientôt disponible" />
-        <Stat label="Statut du dossier" valeur={statut.label} icon={ShieldCheck} enAvant />
+        <Stat
+          label="Statut du dossier"
+          valeur={statut.label}
+          icon={ShieldCheck}
+          enAvant
+          statusTone={statut.tone}
+        />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">

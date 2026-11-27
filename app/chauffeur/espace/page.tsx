@@ -43,7 +43,9 @@ export default function EspaceChauffeurTableauDeBord() {
   const statut = statutDuChauffeur(fiche);
   const valide = fiche.statut === "actif";
   const nom = `${fiche.prenom} ${fiche.nom.toUpperCase()}`;
-  const situation = fiche.est_blackliste ? "Liste noire" : situationDe(fiche).label;
+  const situation = fiche.est_blackliste
+    ? { label: "Liste noire", tone: "danger" as const }
+    : situationDe(fiche);
 
   return (
     <div className="space-y-6">
@@ -74,9 +76,10 @@ export default function EspaceChauffeurTableauDeBord() {
         <Stat label="Profil complété" valeur={`${pct} %`} icon={ClipboardList} />
         <Stat
           label="Situation"
-          valeur={situation}
+          valeur={situation.label}
           icon={Timer}
           aide={fiche.proprietaire_id ? "Gérée par votre propriétaire" : undefined}
+          statusTone={situation.tone}
         />
         <Stat
           label="Type de chauffeur"
@@ -84,7 +87,13 @@ export default function EspaceChauffeurTableauDeBord() {
           icon={Tag}
           aide={fiche.type_vehicule_nom ?? undefined}
         />
-        <Stat label="Statut du dossier" valeur={statut.label} icon={ShieldCheck} enAvant />
+        <Stat
+          label="Statut du dossier"
+          valeur={statut.label}
+          icon={ShieldCheck}
+          enAvant
+          statusTone={statut.tone}
+        />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">

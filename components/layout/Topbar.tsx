@@ -3,11 +3,17 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, ChevronDown, LogOut, Maximize, Menu, Minimize, Search } from "lucide-react";
-import { useAuthStore, useControlesStore, useProprietairesStore, useUiStore } from "@/stores";
+import {
+  useAlertesStore,
+  useAuthStore,
+  useControlesStore,
+  useProprietairesStore,
+  useUiStore,
+} from "@/stores";
 import { peutVoir } from "@/lib/espaces";
 import ThemeToggle from "@/components/ThemeToggle";
 import SearchBar from "./SearchBar";
-import { useAlertes } from "./useAlertes";
+import { activerSonAlertes } from "@/stores/toastStore";
 
 function subscribeFullscreen(callback: () => void) {
   document.addEventListener("fullscreenchange", callback);
@@ -76,8 +82,10 @@ export default function Topbar() {
   const setNotificationsOpen = useUiStore((s) => s.setNotificationsOpen);
   const fullscreen = useFullscreen();
   const [searching, setSearching] = useState(false);
-  const { recentes } = useAlertes();
+  const alertes = useAlertesStore((s) => s.items);
+  const nonLues = alertes.filter((alerte) => alerte.statut === "nouvelle" && !alerte.lu).length;
   const user = useAuthStore((s) => s.user);
+  const voitAlertes = peutVoir(user, "alertes");
   const voitControles = peutVoir(user, "controles");
   const voitProprietaires = peutVoir(user, "proprietaires");
 
@@ -85,7 +93,35 @@ export default function Topbar() {
   useEffect(() => {
     if (voitControles) useControlesStore.getState().fetchAll();
     if (voitProprietaires) useProprietairesStore.getState().fetchAll();
-  }, [voitControles, voitProprietaires]);
+    if (!voitAlertes) return;
+
+    const actualiser = (notifierNouvelles: boolean) => {
+      if (document.visibilityState === "visible") {
+        void useAlertesStore.getState().fetchAll({ notifierNouvelles });
+      }
+    };
+    const actualiserAuRetour = () => actualiser(true);
+    const activerAudioAuGeste = () => {
+      activerSonAlertes();
+      document.removeEventListener("pointerdown", activerAudioAuGeste);
+      document.removeEventListener("keydown", activerAudioAuGeste);
+    };
+
+    void Promise.resolve().then(() => actualiser(false));
+    const intervalle = window.setInterval(() => actualiser(true), 30_000);
+    document.addEventListener("visibilitychange", actualiserAuRetour);
+    window.addEventListener("focus", actualiserAuRetour);
+    document.addEventListener("pointerdown", activerAudioAuGeste);
+    document.addEventListener("keydown", activerAudioAuGeste);
+
+    return () => {
+      window.clearInterval(intervalle);
+      document.removeEventListener("visibilitychange", actualiserAuRetour);
+      window.removeEventListener("focus", actualiserAuRetour);
+      document.removeEventListener("pointerdown", activerAudioAuGeste);
+      document.removeEventListener("keydown", activerAudioAuGeste);
+    };
+  }, [voitAlertes, voitControles, voitProprietaires]);
 
   return (
     <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center border-b border-border bg-surface px-6">
@@ -107,16 +143,20 @@ export default function Topbar() {
 
           <div className="ml-auto flex items-center gap-4">
             <ThemeToggle />
-            {voitControles && (
+            {voitAlertes && (
               <button
-                onClick={() => setNotificationsOpen(true)}
+                onClick={() => {
+                  activerSonAlertes();
+                  setNotificationsOpen(true);
+                  void useAlertesStore.getState().fetchAll({ notifierNouvelles: true });
+                }}
                 className="icon-btn relative"
                 aria-label="Notifications"
               >
                 <Bell className="size-5" />
-                {recentes.length > 0 && (
+                {nonLues > 0 && (
                   <span className="absolute -right-0.5 -top-0.5 flex min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
-                    {recentes.length}
+                    {nonLues}
                   </span>
                 )}
               </button>

@@ -24,6 +24,7 @@
 
   /* Animation des notifications */
   --animate-slide-in: slide-in 0.25s ease-out;
+  --animate-fade-in: fade-in 0.2s ease-out;
 
   @keyframes slide-in {
     from {
@@ -33,6 +34,15 @@
     to {
       opacity: 1;
       transform: translateX(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
     }
   }
 }
@@ -96,6 +106,11 @@
   .card {
     @apply bg-[var(--color-surface)] border border-border p-6
            rounded-[var(--radius-lg)] shadow-[0_1px_2px_rgb(15_23_42/0.04)];
+  }
+
+  .dropdown-menu {
+    @apply bg-[var(--color-surface)] border border-border p-2 rounded-lg
+           shadow-[0_1px_2px_rgb(15_23_42/0.04)];
   }
 
   /*

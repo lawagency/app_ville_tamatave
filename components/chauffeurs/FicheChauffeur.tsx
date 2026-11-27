@@ -47,6 +47,9 @@ import { useAuthStore } from "@/stores";
 import VehiculesLies, { useVehiculesLies } from "@/components/vehicules/VehiculesLies";
 import { peutVoir } from "@/lib/espaces";
 import ChauffeurFormModal from "./ChauffeurFormModal";
+import DocumentHistoryList from "@/components/documents/DocumentHistoryList";
+import DocumentsAdministratifs from "@/components/documents/DocumentsAdministratifs";
+import SectionRepliable from "@/components/fiche/SectionRepliable";
 import SituationChauffeur from "./SituationChauffeur";
 import {
   ACTIONS_STATUT_CHAUFFEUR,
@@ -55,7 +58,7 @@ import {
   nomChauffeur,
 } from "./ChauffeurStatutModals";
 
-type Onglet = "informations" | "historique" | "vehicules";
+type Onglet = "informations" | "historique" | "vehicules" | "documents";
 
 function BadgeStatut({ statut }: { statut: StatutChauffeur }) {
   const { label, tone } = STATUTS_CHAUFFEUR[statut];
@@ -69,9 +72,12 @@ export default function FicheChauffeur({ params }: { params: Promise<{ id: strin
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const voitVehicules = useAuthStore((s) => peutVoir(s.user, "vehicules"));
+  const voitDocuments = useAuthStore((s) => peutVoir(s.user, "documents"));
   const demande = searchParams.get("onglet");
   const onglet: Onglet =
-    demande === "historique" || (demande === "vehicules" && voitVehicules)
+    demande === "historique" ||
+    (demande === "vehicules" && voitVehicules) ||
+    (demande === "documents" && voitDocuments)
       ? demande
       : "informations";
   const { vehicules, erreur: erreurVehicules } = useVehiculesLies(
@@ -114,7 +120,8 @@ export default function FicheChauffeur({ params }: { params: Promise<{ id: strin
   }, [charger, chargerHistorique]);
 
   function changerOnglet(o: string) {
-    if (o !== "informations" && o !== "historique" && o !== "vehicules") return;
+    if (o !== "informations" && o !== "historique" && o !== "vehicules" && o !== "documents") return;
+    if (o === "documents" && !voitDocuments) return;
     router.replace(o === "informations" ? pathname : `${pathname}?onglet=${o}`, { scroll: false });
   }
 
@@ -135,15 +142,20 @@ export default function FicheChauffeur({ params }: { params: Promise<{ id: strin
 
   const ONGLETS: OngletFiche<string>[] = [
     { key: "informations", label: "Informations", icon: UserRound },
-    { key: "historique", label: "Historique", icon: History, count: historique?.length },
+    {
+      key: "documents",
+      label: "Documents administratifs",
+      icon: FileCheck2,
+      bientot: !voitDocuments,
+    },
     {
       key: "vehicules",
-      label: "Véhicules",
+      label: "Ses véhicules",
       icon: Car,
       count: vehicules?.length,
       bientot: !voitVehicules,
     },
-    { key: "documents", label: "Documents", icon: FileCheck2, bientot: true },
+    { key: "historique", label: "Historique", icon: History, count: historique?.length },
   ];
 
   return (
@@ -337,14 +349,29 @@ export default function FicheChauffeur({ params }: { params: Promise<{ id: strin
         </div>
       ) : onglet === "vehicules" ? (
         <VehiculesLies vehicules={vehicules} erreur={erreurVehicules} masquer="chauffeur" />
-      ) : (
-        <HistoriqueStatuts
-          historique={historique}
-          erreur={erreurHistorique}
-          badge={(s) => <BadgeStatut statut={s} />}
-          tonDe={(s) => STATUTS_CHAUFFEUR[s]?.tone ?? "muted"}
-          vide={`La fiche est ${STATUTS_CHAUFFEUR[fiche.statut].label.toLowerCase()} depuis son enregistrement.`}
+      ) : onglet === "documents" ? (
+        <DocumentsAdministratifs
+          cible="chauffeur"
+          entityId={fiche.id}
+          entityIdentifiant={fiche.identifiant}
+          numeroIdentite={fiche.cin}
         />
+      ) : (
+        <div className="space-y-6">
+          {voitDocuments && (
+            <SectionRepliable titre="Historique des documents" icon={FileCheck2}>
+              <DocumentHistoryList endpoint={`/documents/historique/chauffeur/${fiche.id}`} />
+            </SectionRepliable>
+          )}
+          <HistoriqueStatuts
+            historique={historique}
+            erreur={erreurHistorique}
+            badge={(s) => <BadgeStatut statut={s} />}
+            tonDe={(s) => STATUTS_CHAUFFEUR[s]?.tone ?? "muted"}
+            vide={`La fiche est ${STATUTS_CHAUFFEUR[fiche.statut].label.toLowerCase()} depuis son enregistrement.`}
+            repliable
+          />
+        </div>
       )}
 
       {edition && (

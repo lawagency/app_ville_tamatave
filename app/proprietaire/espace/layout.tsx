@@ -1,6 +1,6 @@
 "use client";
 
-import { FileCheck2, LayoutDashboard, QrCode, UserRound } from "lucide-react";
+import { LayoutDashboard, QrCode, UserRound } from "lucide-react";
 import EspaceShell, { type LienEspace } from "@/components/portail/EspaceShell";
 import { PORTAIL_PROPRIETAIRE } from "@/components/portail/portails";
 import { ESPACE_PROPRIETAIRE } from "@/lib/espaces";
@@ -11,7 +11,6 @@ const LIENS: LienEspace[] = [
   { href: "/proprietaire/espace/profil", label: "Mon profil", icon: UserRound },
   // Modules accordés au rôle propriétaire dans la page Rôles (Mes chauffeurs, Mes véhicules)
   ...ESPACE_PROPRIETAIRE.links,
-  { href: "#documents", label: "Mes documents", icon: FileCheck2, bientot: true },
   { href: "#controles", label: "Mes contrôles", icon: QrCode, bientot: true },
 ];
 

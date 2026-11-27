@@ -1,15 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, Info, Pencil, Plus, UserCog } from "lucide-react";
 import { RowActions } from "@/components/ui";
 import TableVehicules from "@/components/vehicules/TableVehicules";
 import VehiculeFormModal from "@/components/vehicules/VehiculeFormModal";
 import { AttribuerChauffeurModal } from "@/components/vehicules/VehiculeModals";
+import MiseEnVenteModal from "@/components/ventes-vehicules/MiseEnVenteModal";
+import { ConfirmDialog } from "@/components/Modal";
 import { peutVoir } from "@/lib/espaces";
-import type { Vehicule } from "@/types";
+import { api } from "@/lib/api";
+import { chargerVentes, statutVente, ventesActivesParVehicule } from "@/lib/ventesVehicules";
+import type { Vehicule, VenteVehicule } from "@/types";
 import { useAuthStore, useMesVehiculesStore } from "@/stores";
+import { useAction } from "@/lib/useAction";
 
 type Modale =
   { type: "formulaire"; vehicule: Vehicule | null } | { type: "chauffeur"; vehicule: Vehicule };
@@ -22,10 +27,51 @@ export default function MesVehiculesPage() {
   const droits = user?.permissions?.mes_vehicules;
   const voit = peutVoir(user, "mes_vehicules");
   const [modale, setModale] = useState<Modale | null>(null);
+  const [vehiculeAMettreEnVente, setVehiculeAMettreEnVente] = useState<Vehicule | null>(null);
+  const [venteAAnnuler, setVenteAAnnuler] = useState<VenteVehicule | null>(null);
+  const [ventes, setVentes] = useState<VenteVehicule[]>([]);
+  const [venteStatuts, setVenteStatuts] = useState<Record<number, "en_vente" | "en_attente">>({});
+  const [ventesError, setVentesError] = useState<string>();
+  const annulation = useAction();
+  const peutVoirVentes = peutVoir(user, "mes_ventes");
+  const peutVendre = user?.role === "super_admin" || user?.permissions?.mes_ventes?.creer === true;
+  const peutModifierVente =
+    user?.role === "super_admin" || user?.permissions?.mes_ventes?.modifier === true;
 
   useEffect(() => {
     if (voit) useMesVehiculesStore.getState().fetchAll();
   }, [voit]);
+
+  const chargerMesVentes = useCallback(async () => {
+    if (!peutVoirVentes) return;
+    setVentesError(undefined);
+    try {
+      const ventesChargees = await chargerVentes("/ventes-vehicules/mes-ventes");
+      setVentes(ventesChargees);
+      setVenteStatuts(ventesActivesParVehicule(ventesChargees));
+    } catch (e) {
+      setVentesError(e instanceof Error ? e.message : "Impossible de charger vos ventes.");
+      throw e;
+    }
+  }, [peutVoirVentes]);
+
+  useEffect(() => {
+    void Promise.resolve()
+      .then(chargerMesVentes)
+      .catch(() => undefined);
+  }, [chargerMesVentes]);
+
+  async function annulerVente() {
+    if (!venteAAnnuler) return;
+    const ok = await annulation.run(async () => {
+      await api(`/ventes-vehicules/${venteAAnnuler.id}/annuler`, "POST");
+      await Promise.all([
+        chargerMesVentes(),
+        useMesVehiculesStore.getState().fetchAll({ force: true }),
+      ]);
+    }, "Vente annulée");
+    if (ok) setVenteAAnnuler(null);
+  }
 
   const ficheDe = (v: Vehicule) => `/proprietaire/espace/vehicules/${v.id}`;
 
@@ -64,27 +110,64 @@ export default function MesVehiculesPage() {
         lien={ficheDe}
         lienChauffeur={(id) => `/proprietaire/espace/chauffeurs/${id}`}
         masquer={["proprietaire"]}
-        actions={(v) => (
-          <RowActions
-            actions={[
-              { label: "Voir la fiche", icon: Eye, onClick: () => router.push(ficheDe(v)) },
-              {
-                label: "Modifier",
-                icon: Pencil,
-                visible: droits?.modifier === true,
-                onClick: () => setModale({ type: "formulaire", vehicule: v }),
-              },
-              {
-                label: v.chauffeur_actuel_id ? "Changer de chauffeur" : "Attribuer un chauffeur",
-                icon: UserCog,
-                visible: droits?.modifier === true,
-                onClick: () => setModale({ type: "chauffeur", vehicule: v }),
-              },
-            ]}
-          />
-        )}
+        ventesActives={venteStatuts}
+        actions={(v) => {
+          const venteActive = ventes.find(
+            (vente) =>
+              vente.vehicule_id === v.id &&
+              ["en_vente", "en_attente"].includes(statutVente(vente) ?? ""),
+          );
+          return (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {peutVendre && !venteActive && !v.est_a_vendre && !v.est_vendu && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setVehiculeAMettreEnVente(v);
+                  }}
+                  className="btn-primary whitespace-nowrap"
+                >
+                  Mettre en vente
+                </button>
+              )}
+              {peutModifierVente && venteActive && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setVenteAAnnuler(venteActive);
+                  }}
+                  className="btn-danger whitespace-nowrap"
+                >
+                  Annuler la vente
+                </button>
+              )}
+              <RowActions
+                actions={[
+                  { label: "Voir la fiche", icon: Eye, onClick: () => router.push(ficheDe(v)) },
+                  {
+                    label: "Modifier",
+                    icon: Pencil,
+                    visible: droits?.modifier === true,
+                    onClick: () => setModale({ type: "formulaire", vehicule: v }),
+                  },
+                  {
+                    label: v.chauffeur_actuel_id
+                      ? "Changer de chauffeur"
+                      : "Attribuer un chauffeur",
+                    icon: UserCog,
+                    visible: droits?.modifier === true,
+                    onClick: () => setModale({ type: "chauffeur", vehicule: v }),
+                  },
+                ]}
+              />
+            </div>
+          );
+        }}
       />
 
+      {ventesError && <p className="alert-error">{ventesError}</p>}
       <p className="flex items-start gap-2 text-sm text-text-muted">
         <Info className="mt-0.5 size-4 shrink-0" />
         Un véhicule ajouté apparaît « En vérification » jusqu&apos;à ce que la mairie le valide. Le
@@ -106,6 +189,26 @@ export default function MesVehiculesPage() {
           onClose={() => setModale(null)}
         />
       )}
+      {vehiculeAMettreEnVente && (
+        <MiseEnVenteModal
+          vehicule={vehiculeAMettreEnVente}
+          onClose={() => setVehiculeAMettreEnVente(null)}
+          onSaved={async () => {
+            await Promise.all([
+              chargerMesVentes(),
+              useMesVehiculesStore.getState().fetchAll({ force: true }),
+            ]);
+          }}
+        />
+      )}
+      <ConfirmDialog
+        open={venteAAnnuler !== null}
+        title="Annuler la vente"
+        message="Le véhicule ne sera plus proposé à la vente."
+        confirmLabel="Annuler la vente"
+        onConfirm={annulerVente}
+        onClose={() => setVenteAAnnuler(null)}
+      />
     </div>
   );
 }

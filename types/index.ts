@@ -11,3 +11,8 @@ export * from "./document";
 export * from "./vehiculeConfig";
 export * from "./chauffeur";
 export * from "./vehicule";
+export * from "./venteVehicule";
+export * from "./alerte";
+export * from "./parametreAutorisationCirculation";
+export * from "./parametreAlerte";
+export * from "./qrCode";

@@ -1,0 +1,106 @@
+﻿app\admin\(connecte)\(espace)\(gestion)\alertes\AlertesContent.tsx:66: await api(`/alertes/${id}/${action}`);
+app\admin\(connecte)\(espace)\(gestion)\documents\page.tsx:92: `/documents/historique?limit=100&offset=${historiqueOffset}`,
+app\admin\(connecte)\(espace)\(gestion)\documents\page.tsx:190: () => api(`/documents/${document.id}/valider`, "PATCH"),
+app\admin\(connecte)\(espace)\(gestion)\documents\page.tsx:200: () => api(`/documents/${documentARejeter.id}/rejeter`, "PATCH", { motif: motifRejet.trim() }),
+app\admin\(connecte)\(espace)\(gestion)\documents\page.tsx:453: const document = await api<Document>(`/documents/${documentId}`);
+app\admin\(connecte)\(espace)\(gestion)\vehicules\page.tsx:73: void chargerVentes("/ventes-vehicules")
+app\admin\(connecte)\(espace)\(gestion)\vehicules\page.tsx:112: await api(`/vehicules/${v.id}/chauffeur`, "DELETE");
+app\chauffeur\espace\documents\page.tsx:123: endpoint={`/documents/historique/chauffeur/${fiche.id}`}
+app\chauffeur\espace\vehicules\page.tsx:16: api<Vehicule[]>("/vehicules/moi")
+app\proprietaire\espace\documents\page.tsx:36: api<ApiList<Document>>("/documents/mes-documents"),
+app\proprietaire\espace\documents\page.tsx:37: api<ApiList<TypeDocument>>("/documents/mes-documents/types"),
+app\proprietaire\espace\documents\page.tsx:102: <DocumentHistoryList endpoint={`/documents/historique/proprietaire/${fiche.id}`} />
+app\proprietaire\espace\vehicules\page.tsx:49: const ventesChargees = await chargerVentes("/ventes-vehicules/mes-ventes");
+app\proprietaire\espace\vehicules\page.tsx:67: await api(`/ventes-vehicules/${venteAAnnuler.id}/annuler`, "POST");
+app\proprietaire\espace\ventes\page.tsx:18: { key: "marche", label: "Véhicules en vente", path: "/ventes-vehicules?statut=en_vente" },
+app\proprietaire\espace\ventes\page.tsx:19: { key: "ventes", label: "Mes ventes", path: "/ventes-vehicules/mes-ventes" },
+app\proprietaire\espace\ventes\page.tsx:20: { key: "achats", label: "Mes demandes d’achat", path: "/ventes-vehicules/mes-achats" },
+app\proprietaire\espace\ventes\page.tsx:48: const mesVentes = await chargerVentes("/ventes-vehicules/mes-ventes");
+app\proprietaire\espace\ventes\page.tsx:78: await api(`/ventes-vehicules/${vente.id}/accepter`, "POST");
+app\proprietaire\espace\ventes\page.tsx:87: await api(`/ventes-vehicules/${venteAAnnuler.id}/annuler`, "POST");
+app\proprietaire\inscription\page.tsx:51: setInscrit(await api<Reponse>("/auth/inscription", "POST", body));
+components\autorisation-circulation\TestEvaluationAutorisation.tsx:61: "/parametres-autorisation-circulation/evaluer",
+components\chauffeurs\ChauffeurFormModal.tsx:106: const chemin = mairie ? "/chauffeurs" : "/chauffeurs/mes-chauffeurs";
+components\chauffeurs\ChauffeurFormModal.tsx:121: api<TypePropose[]>("/chauffeurs/mes-chauffeurs/types")
+components\chauffeurs\ChauffeurFormModal.tsx:134: api<{ identifiant: string }>("/parametres-indentifiants/prochain/chauffeur")
+components\chauffeurs\ChauffeurStatutModals.tsx:112: `/chauffeurs/${chauffeur.id}/blacklist`,
+components\chauffeurs\FicheChauffeur.tsx:102: api<Chauffeur>(`/chauffeurs/${id}`)
+components\chauffeurs\FicheChauffeur.tsx:109: api<HistoriqueStatutChauffeur[]>(`/chauffeurs/${id}/historique`)
+components\chauffeurs\FicheChauffeur.tsx:363: <DocumentHistoryList endpoint={`/documents/historique/chauffeur/${fiche.id}`} />
+components\chauffeurs\FicheMonChauffeur.tsx:75: api<Chauffeur>(`/chauffeurs/mes-chauffeurs/${id}`)
+components\chauffeurs\FicheMonChauffeur.tsx:86: api<ApiList<Document>>(`/documents/mes-chauffeurs/${id}/documents`),
+components\chauffeurs\FicheMonChauffeur.tsx:87: api<ApiList<TypeDocument>>("/documents/mes-documents/types"),
+components\chauffeurs\SituationChauffeur.tsx:26: /** Route utilisée : `/chauffeurs/mes-chauffeurs` (propriétaire) ou `/chauffeurs` (mairie). */
+components\controles\ControleDetails.tsx:24: api<Controle & { anomalies: Anomalie[] }>(`/controles/${controle.id}`)
+components\documents\DocumentModal.tsx:184: soumissionProprietaire ? "/documents/mes-documents/types" : "/types-documents",
+components\documents\DocumentModal.tsx:204: ? `/documents/mes-documents/sous-types?type_document_id=${typeId}`
+components\documents\DocumentModal.tsx:205: : `/types-documents-sous-types?type_document_id=${typeId}`,
+components\documents\DocumentModal.tsx:357: ? await api<Document>(`/documents/${editing.id}`, "PATCH", body)
+components\documents\DocumentModal.tsx:359: soumissionProprietaire ? "/documents/mes-documents" : "/documents",
+components\documents\DocumentModal.tsx:529: uploadEndpoint={soumissionProprietaire ? "/documents/mes-documents/upload" : undefined}
+components\documents\DocumentViewer.tsx:149: <DocumentHistoryList endpoint={`/documents/${document.id}/historique`} />
+components\documents\DragDropUpload.tsx:44: uploadEndpoint = "/documents/upload",
+components\documents\useEntityDocuments.ts:26: `/documents?${entityType}_id=${entityId}`,
+components\portail\ControleRapideForm.tsx:76: await api("/controles", "POST", payload);
+components\proprietaires\FicheProprietaire.tsx:103: api<HistoriqueStatut[]>(`/proprietaires/${id}/historique`)
+components\proprietaires\FicheProprietaire.tsx:112: api<Proprietaire>(`/proprietaires/${id}`)
+components\proprietaires\FicheProprietaire.tsx:121: api<Chauffeur[]>(`/chauffeurs?proprietaire_id=${proprietaireId}`)
+components\proprietaires\FicheProprietaire.tsx:381: <DocumentHistoryList endpoint={`/documents/historique/proprietaire/${fiche.id}`} />
+components\proprietaires\FicheProprietaire.tsx:402: api<Proprietaire>(`/proprietaires/${id}`).then(setFiche)
+components\proprietaires\ProprietaireFormModal.tsx:92: api<{ identifiant: string }>("/parametres-indentifiants/prochain/proprietaire")
+components\proprietaires\ProprietaireFormModal.tsx:114: `/proprietaires/${enregistree.id}/photo`,
+components\qr-codes\HistoriqueScansTab.tsx:54: const res = await api<ApiConsultations>(`/qr-codes/consultations${query}`);
+components\users\ValidePar.tsx:26: api<Fiche>(`/users/${userId}`)
+components\users\ValidePar.tsx:40: api<User>(`/users/${validateurId}`)
+components\vehicules\FicheVehicule.tsx:195: mairie ? `/vehicules/${id}/historique` : null,
+components\vehicules\FicheVehicule.tsx:198: mairie ? `/vehicules/${id}/proprietes` : null,
+components\vehicules\FicheVehicule.tsx:201: mairie ? `/vehicules/${id}/attributions` : null,
+components\vehicules\FicheVehicule.tsx:515: <DocumentHistoryList endpoint={`/documents/historique/vehicule/${fiche.id}`} />
+components\vehicules\VehiculeFormModal.tsx:109: api<{ identifiant: string }>("/parametres-indentifiants/prochain/vehicule")
+components\vehicules\VehiculeModals.tsx:45: /** Routes et store selon l'espace : `/vehicules` (mairie) ou `/vehicules/mes-vehicules`. */
+components\vehicules\VehiculeModals.tsx:48: ? { chemin: "/vehicules", store: useVehiculesStore }
+components\vehicules\VehiculeModals.tsx:49: : { chemin: "/vehicules/mes-vehicules", store: useMesVehiculesStore };
+components\vehicules\VehiculeModals.tsx:150: v = await api<Vehicule>(`/vehicules/${vehicule.id}/proprietaire`, "POST", {
+components\vehicules\VehiculesLies.tsx:19: api<Vehicule[]>(`/vehicules?${filtre}=${id}`)
+components\ventes-vehicules\MiseEnVenteModal.tsx:29: await api("/ventes-vehicules/mise-en-vente", "POST", {
+components\ventes-vehicules\VentesAdminPanel.tsx:45: setRows(await chargerVentes("/ventes-vehicules"));
+components\ventes-vehicules\VentesAdminPanel.tsx:87: await api(`/ventes-vehicules/${vente.id}/valider`, "PATCH", {
+stores\alertesStore.ts:23: const data = await dataLoader.get<Alerte[]>("/alertes");
+stores\alertesStore.ts:35: const data = await api<Alerte>(`/alertes/${id}`, "PATCH", { lu: true });
+stores\alertesStore.ts:41: await api(`/alertes/${id}/${action}`);
+stores\authStore.ts:29: const res = await api<LoginResponse>("/auth/login", "POST", {
+stores\authStore.ts:37: const res = await api<AgentLoginResponse>("/auth/agent", "POST", {
+stores\authStore.ts:46: const user = await api<SessionUser>("/auth/moi");
+stores\categoriesServicesStore.ts:4: export const useCategoriesServicesStore = createCrudStore<CategorieService>("/categories-services");
+stores\categoriesVehiculesStore.ts:5: createCrudStore<CategorieVehicule>("/categories-vehicules");
+stores\chauffeursStore.ts:4: export const useChauffeursStore = createCrudStore<Chauffeur>("/chauffeurs");
+stores\chauffeursStore.ts:7: export const useMesChauffeursStore = createCrudStore<Chauffeur>("/chauffeurs/mes-chauffeurs");
+stores\communesStore.ts:4: export const useCommunesStore = createCrudStore<Commune>("/communes");
+stores\controlesStore.ts:4: export const useControlesStore = createCrudStore<Controle>("/controles");
+stores\documentsStore.ts:4: export const useDocumentsStore = createCrudStore<Document>("/documents");
+stores\journalStore.ts:5: export const useJournalStore = createCrudStore<JournalActivite>("/journal-activites");
+stores\maFicheChauffeurStore.ts:15: /** Fiche du chauffeur connecté (`/chauffeurs/moi`), partagée entre les pages de son espace. */
+stores\maFicheChauffeurStore.ts:24: set({ fiche: await api<Chauffeur>("/chauffeurs/moi"), loading: false });
+stores\maFicheChauffeurStore.ts:32: set({ fiche: await api<Chauffeur>("/chauffeurs/moi", "PATCH", body) });
+stores\maFicheChauffeurStore.ts:38: set({ fiche: await api<Chauffeur>("/chauffeurs/moi/photo", "POST", envoi) });
+stores\maFicheStore.ts:24: set({ fiche: await api<Proprietaire>("/proprietaires/moi"), loading: false });
+stores\maFicheStore.ts:31: set({ fiche: await api<Proprietaire>("/proprietaires/moi", "PATCH", body) });
+stores\maFicheStore.ts:37: set({ fiche: await api<Proprietaire>("/proprietaires/moi/photo", "POST", envoi) });
+stores\parametresAlertesStore.ts:5: "/alertes/parametres",
+stores\parametresAutorisationCirculationStore.ts:5: createCrudStore<ParametreAutorisationCirculation>("/parametres-autorisation-circulation");
+stores\parametresIdentifiantsStore.ts:5: "/parametres-indentifiants",
+stores\proprietairesStore.ts:4: export const useProprietairesStore = createCrudStore<Proprietaire>("/proprietaires");
+stores\qrCodesStore.ts:5: const baseStore = createCrudStore<QrCode>("/qr-codes");
+stores\qrCodesStore.ts:12: `/qr-codes/${id}/revoke`,
+stores\rolesStore.ts:4: export const useRolesStore = createCrudStore<Role>("/roles");
+stores\sousTypesDocumentsStore.ts:5: "/types-documents-sous-types",
+stores\typesChauffeursStore.ts:4: export const useTypesChauffeursStore = createCrudStore<TypeChauffeur>("/types-chauffeurs");
+stores\typesDocumentsStore.ts:4: export const useTypesDocumentsStore = createCrudStore<TypeDocument>("/types-documents");
+stores\typesVehiculesStore.ts:4: export const useTypesVehiculesStore = createCrudStore<TypeVehicule>("/types-vehicules");
+stores\unitesControleStore.ts:4: export const useUnitesControleStore = createCrudStore<UniteControle>("/unites-controle");
+stores\usersStore.ts:4: export const useUsersStore = createCrudStore<User>("/users");
+stores\vehiculesStore.ts:4: export const useVehiculesStore = createCrudStore<Vehicule>("/vehicules");
+stores\vehiculesStore.ts:7: export const useMesVehiculesStore = createCrudStore<Vehicule>("/vehicules/mes-vehicules");
+lib\alerteNavigation.ts:30: const document = await api<Document>(`/documents/${documentId}`);
+lib\api.ts:32: if (res.status === 401 && path !== "/auth/login") logout();
+lib\offlineControl.ts:152: const results = await api<SyncItemResponse[]>("/controles/sync", "POST", payload);

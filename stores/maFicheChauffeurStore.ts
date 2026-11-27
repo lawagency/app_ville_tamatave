@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { api } from "@/lib/api";
+import { chauffeursRoutes } from "@/lib/apiRoutes";
 import type { Chauffeur } from "@/types";
 
 type MaFicheChauffeurState = {
@@ -21,7 +22,7 @@ export const useMaFicheChauffeurStore = create<MaFicheChauffeurState>()((set) =>
   charger: async () => {
     set({ loading: true, error: undefined });
     try {
-      set({ fiche: await api<Chauffeur>("/chauffeurs/moi"), loading: false });
+      set({ fiche: await api<Chauffeur>(chauffeursRoutes.moi), loading: false });
     } catch (e) {
       set({ error: (e as Error).message, loading: false });
     }
@@ -29,13 +30,13 @@ export const useMaFicheChauffeurStore = create<MaFicheChauffeurState>()((set) =>
 
   // Les réponses passent par findOne côté API : jointures (type, propriétaire) comprises
   modifier: async (body) => {
-    set({ fiche: await api<Chauffeur>("/chauffeurs/moi", "PATCH", body) });
+    set({ fiche: await api<Chauffeur>(chauffeursRoutes.moi, "PATCH", body) });
   },
 
   envoyerPhoto: async (photo) => {
     const envoi = new FormData();
     envoi.append("photo", photo);
-    set({ fiche: await api<Chauffeur>("/chauffeurs/moi/photo", "POST", envoi) });
+    set({ fiche: await api<Chauffeur>(chauffeursRoutes.moiPhoto, "POST", envoi) });
   },
 
   vider: () => set({ fiche: null, error: undefined }),
