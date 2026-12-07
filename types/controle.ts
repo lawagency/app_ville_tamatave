@@ -40,6 +40,11 @@ export type Controle = {
   id: number;
   date_controle: string;
   agent_identifiant: string | null;
+  agent_nom?: string | null;
+  corps_controle_nom?: string | null;
+  corps_controle_type_nom?: string | null;
+  utilisateur_nom?: string | null;
+  utilisateur_prenom?: string | null;
   vehicule_id: number | null;
   chauffeur_id: number | null;
   proprietaire_id: number | null;

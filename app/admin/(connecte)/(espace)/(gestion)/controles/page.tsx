@@ -115,7 +115,22 @@ export default function ControlesPage() {
           },
           { label: "Type", render: (c) => TYPES_CONTROLE[c.type_controle] ?? c.type_controle },
           { label: "Chauffeur", render: (c) => c.chauffeur_nom ?? "—" },
-          { label: "Agent", render: (c) => c.agent_identifiant ?? "—" },
+          {
+            label: "Agent",
+            render: (c) => (
+              <div>
+                <p className="font-semibold text-text-main">
+                  {c.agent_nom ||
+                    [c.utilisateur_prenom, c.utilisateur_nom].filter(Boolean).join(" ") ||
+                    c.agent_identifiant ||
+                    "—"}
+                </p>
+                {c.corps_controle_type_nom && (
+                  <p className="text-xs text-text-muted">{c.corps_controle_type_nom}</p>
+                )}
+              </div>
+            ),
+          },
           { label: "Résultat", render: (c) => <ResultatDot resultat={c.resultat} /> },
           {
             label: "Observations",

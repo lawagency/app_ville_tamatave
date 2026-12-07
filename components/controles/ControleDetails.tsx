@@ -37,7 +37,15 @@ export default function ControleDetails({ controle }: { controle: Controle }) {
         { label: "Date", value: formatDate(controle.date_controle) },
         { label: "Type", value: TYPES_CONTROLE[controle.type_controle] },
         { label: "Résultat", value: <ResultatDot resultat={controle.resultat} /> },
-        { label: "Agent", value: controle.agent_identifiant },
+        {
+          label: "Agent",
+          value:
+            controle.agent_nom ||
+            [controle.utilisateur_prenom, controle.utilisateur_nom].filter(Boolean).join(" ") ||
+            controle.agent_identifiant,
+        },
+        { label: "Unité de contrôle", value: controle.corps_controle_nom },
+        { label: "Catégorie de l'unité", value: controle.corps_controle_type_nom },
         { label: "Véhicule", value: controle.immatriculation },
         { label: "Chauffeur", value: controle.chauffeur_nom },
         { label: "Propriétaire (ID)", value: controle.proprietaire_id },
