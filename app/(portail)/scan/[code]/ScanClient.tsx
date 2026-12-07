@@ -172,6 +172,11 @@ function ScanClient({ params }: { params: Promise<{ code: string }> }) {
 
   const cibleType = scanData?.cible_type ?? scanData?.qr_code?.cible_type;
   const cibleId = scanData?.cible_id ?? scanData?.qr_code?.cible_id;
+  const identifiantCible =
+    scanData?.cible?.identifiant ??
+    scanData?.vehicule?.identifiant ??
+    (typeof scanData?.chauffeur === "object" ? scanData.chauffeur?.identifiant : null) ??
+    (typeof scanData?.proprietaire === "object" ? scanData.proprietaire?.identifiant : null);
 
   const statutCirculation: StatutCirculationScan =
     scanData?.statut_circulation && scanData.statut_circulation in STATUTS_CIRCULATION_SCAN
@@ -310,7 +315,8 @@ function ScanClient({ params }: { params: Promise<{ code: string }> }) {
               <div>
                 <h1 className="text-lg font-bold tracking-wide">{infoStatut.bandeau}</h1>
                 <p className="text-xs opacity-90">
-                  {cibleType ? CIBLES_QR_CODE[cibleType] : "Contrôle"} · {code}
+                  {cibleType ? CIBLES_QR_CODE[cibleType] : "Contrôle"}
+                  {identifiantCible && ` · ${identifiantCible}`}
                 </p>
               </div>
             </div>

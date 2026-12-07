@@ -90,6 +90,10 @@ export type ScanEntityInfo = {
   photo_chemin?: string | null;
   statut?: string | null;
   autorisation_circulation?: string | null;
+  proprietaire_id?: number | null;
+  chauffeur_id?: number | null;
+  proprietaire?: Pick<ScanEntityInfo, "id" | "identifiant" | "nom" | "prenom"> | null;
+  chauffeur?: Pick<ScanEntityInfo, "id" | "identifiant" | "nom" | "prenom"> | null;
 };
 
 export type QrCodeScanResult = {
