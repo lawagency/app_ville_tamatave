@@ -123,7 +123,7 @@ export default function FicheProprietaire({ params }: { params: Promise<{ id: st
       .then((lignes) => {
         if (!annule) {
           setErreurChauffeurs(undefined);
-          setChauffeurs(lignes.filter((chauffeur) => Number(chauffeur.proprietaire_id) === proprietaireId));
+          setChauffeurs(lignes);
         }
       })
       .catch((e: Error) => {
