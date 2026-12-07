@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, useRef, DragEvent } from "react";
 import { Upload, FileText, X, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
+import { documentsRoutes } from "@/lib/apiRoutes";
 
 interface DragDropUploadProps {
   onUploadComplete?: (file: UploadedFile) => void;
@@ -41,7 +42,7 @@ export default function DragDropUpload({
   autoUpload = false,
   entityType,
   entityId,
-  uploadEndpoint = "/documents/upload",
+  uploadEndpoint = documentsRoutes.upload,
   onFileSelected,
   onFileRemoved,
 }: DragDropUploadProps) {

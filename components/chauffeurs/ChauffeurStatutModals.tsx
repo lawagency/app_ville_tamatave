@@ -12,6 +12,7 @@ import {
 import FormModal from "@/components/FormModal";
 import { Field } from "@/components/ui";
 import { api } from "@/lib/api";
+import { chauffeursRoutes } from "@/lib/apiRoutes";
 import { useAction } from "@/lib/useAction";
 import { STATUTS_CHAUFFEUR, type Chauffeur, type StatutChauffeur } from "@/types";
 import { useChauffeursStore } from "@/stores";
@@ -109,7 +110,7 @@ export function ListeNoireModal({
     const ok = await action.run(
       async () => {
         fiche = await api<Chauffeur>(
-          `/chauffeurs/${chauffeur.id}/blacklist`,
+          chauffeursRoutes.blacklist(chauffeur.id),
           retrait ? "DELETE" : "POST",
           retrait ? undefined : { raison },
         );

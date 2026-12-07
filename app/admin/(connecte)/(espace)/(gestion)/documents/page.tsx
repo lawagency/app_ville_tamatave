@@ -33,6 +33,7 @@ import DragDropUpload from "@/components/documents/DragDropUpload";
 import PDFGenerator from "@/components/documents/PDFGenerator";
 import DocumentHistoryList, { type DocumentHistoryEntry } from "@/components/documents/DocumentHistoryList";
 import { api, formatDate } from "@/lib/api";
+import { documentsRoutes } from "@/lib/apiRoutes";
 import {
   libelleStatutDocument,
   statutDocumentAffiche,
@@ -89,7 +90,7 @@ export default function DocumentsPage() {
       setHistoriqueError(undefined);
       try {
         const response = await api<ApiDocumentHistory>(
-          `/documents/historique?limit=100&offset=${historiqueOffset}`,
+          `${documentsRoutes.historiqueListe}?limit=100&offset=${historiqueOffset}`,
         );
         if (!cancelled) {
           setHistorique(Array.isArray(response) ? response : response.data ?? []);
@@ -187,7 +188,7 @@ export default function DocumentsPage() {
 
   async function validerDocument(document: Document) {
     const ok = await moderation.run(
-      () => api(`/documents/${document.id}/valider`, "PATCH"),
+      () => api(documentsRoutes.valider(document.id), "PATCH"),
       "Document validé",
     );
     if (ok) await useDocumentsStore.getState().fetchAll({ force: true });
@@ -197,7 +198,7 @@ export default function DocumentsPage() {
     event.preventDefault();
     if (!documentARejeter || !motifRejet.trim()) return;
     const ok = await moderation.run(
-      () => api(`/documents/${documentARejeter.id}/rejeter`, "PATCH", { motif: motifRejet.trim() }),
+      () => api(documentsRoutes.rejeter(documentARejeter.id), "PATCH", { motif: motifRejet.trim() }),
       "Document rejeté",
     );
     if (ok) {
@@ -450,7 +451,7 @@ export default function DocumentsPage() {
             loading={historiqueLoading}
             error={historiqueError}
             onViewDocument={async (documentId) => {
-              const document = await api<Document>(`/documents/${documentId}`);
+              const document = await api<Document>(documentsRoutes.detail(documentId));
               setViewingDocument(document);
             }}
           />

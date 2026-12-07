@@ -31,6 +31,7 @@ import { ConfirmDialog } from "@/components/Modal";
 import PhotoAgrandie from "@/components/PhotoAgrandie";
 import { Avatar } from "@/components/ui";
 import { api, fichierUrl, formatDate } from "@/lib/api";
+import { chauffeursRoutes, documentsRoutes } from "@/lib/apiRoutes";
 import { afficherTelephone, formaterCin } from "@/lib/formats";
 import { useAction } from "@/lib/useAction";
 import {
@@ -72,7 +73,7 @@ export default function FicheMonChauffeur({ params }: { params: Promise<{ id: st
 
   const charger = useCallback(
     () =>
-      api<Chauffeur>(`/chauffeurs/mes-chauffeurs/${id}`)
+      api<Chauffeur>(chauffeursRoutes.mesChauffeursDetail(id))
         .then(setFiche)
         .catch((e: Error) => setErreur(e.message)),
     [id],
@@ -83,8 +84,8 @@ export default function FicheMonChauffeur({ params }: { params: Promise<{ id: st
     setErreurDocuments(undefined);
     try {
       const [documentsResponse, typesResponse] = await Promise.all([
-        api<ApiList<Document>>(`/documents/mes-chauffeurs/${id}/documents`),
-        api<ApiList<TypeDocument>>("/documents/mes-documents/types"),
+        api<ApiList<Document>>(documentsRoutes.mesChauffeurDocuments(id)),
+        api<ApiList<TypeDocument>>(documentsRoutes.mesDocumentsTypes),
       ]);
       setDocuments(listFromResponse(documentsResponse));
       setTypesDocuments(listFromResponse(typesResponse));

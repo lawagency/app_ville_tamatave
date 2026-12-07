@@ -14,6 +14,7 @@ import DocumentModal from "@/components/documents/DocumentModal";
 import DocumentHistoryList from "@/components/documents/DocumentHistoryList";
 import { useEntityDocuments } from "@/components/documents/useEntityDocuments";
 import { formatDate } from "@/lib/api";
+import { documentsRoutes } from "@/lib/apiRoutes";
 import { useMaFicheChauffeurStore } from "@/stores";
 import type { Document } from "@/types";
 
@@ -120,7 +121,7 @@ export default function DocumentsPage() {
           </h2>
           {fiche ? (
             <DocumentHistoryList
-              endpoint={`/documents/historique/chauffeur/${fiche.id}`}
+              endpoint={documentsRoutes.historiqueEntite("chauffeur", fiche.id)}
               refreshKey={historyRefreshKey}
             />
           ) : (

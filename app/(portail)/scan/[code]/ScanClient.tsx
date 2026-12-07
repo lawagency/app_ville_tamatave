@@ -29,6 +29,7 @@ import {
 } from "@/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { qrCodesRoutes } from "@/lib/apiRoutes";
 
 function nomPersonne(p?: { nom?: string | null; prenom?: string | null } | string | null) {
   if (!p) return null;
@@ -94,7 +95,7 @@ function ScanClient({ params }: { params: Promise<{ code: string }> }) {
       }
 
       try {
-        const res = await fetch(`${API_URL}/qr-codes/scan/${encodeURIComponent(code)}`, {
+        const res = await fetch(`${API_URL}${qrCodesRoutes.scan(encodeURIComponent(code))}`, {
           headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         });
         const data = (await res.json().catch(() => null)) as QrCodeScanResult | null;

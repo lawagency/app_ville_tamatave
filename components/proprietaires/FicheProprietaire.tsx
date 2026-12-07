@@ -36,6 +36,7 @@ import PhotoAgrandie from "@/components/PhotoAgrandie";
 import StatutBadge from "@/components/users/StatutBadge";
 import { Avatar } from "@/components/ui";
 import { api, fichierUrl, formatDate } from "@/lib/api";
+import { chauffeursRoutes, documentsRoutes, proprietairesRoutes } from "@/lib/apiRoutes";
 import { afficherTelephone, formaterCin } from "@/lib/formats";
 import VehiculesLies, { useVehiculesLies } from "@/components/vehicules/VehiculesLies";
 import { peutVoir } from "@/lib/espaces";
@@ -100,7 +101,7 @@ export default function FicheProprietaire({ params }: { params: Promise<{ id: st
   const typesDocuments = useTypesDocumentsStore((s) => s.items);
 
   const chargerHistorique = useCallback(() => {
-    api<HistoriqueStatut[]>(`/proprietaires/${id}/historique`)
+    api<HistoriqueStatut[]>(proprietairesRoutes.historique(id))
       .then((lignes) => {
         setErreurHistorique(undefined);
         setHistorique(lignes);
@@ -109,7 +110,7 @@ export default function FicheProprietaire({ params }: { params: Promise<{ id: st
   }, [id]);
 
   useEffect(() => {
-    api<Proprietaire>(`/proprietaires/${id}`)
+    api<Proprietaire>(proprietairesRoutes.detail(id))
       .then(setFiche)
       .catch((e: Error) => setErreur(e.message));
     chargerHistorique();
@@ -118,7 +119,7 @@ export default function FicheProprietaire({ params }: { params: Promise<{ id: st
   useEffect(() => {
     if (onglet !== "chauffeurs" || !voitChauffeurs) return;
     let annule = false;
-    api<Chauffeur[]>(`/chauffeurs?proprietaire_id=${proprietaireId}`)
+    api<Chauffeur[]>(`${chauffeursRoutes.list}?proprietaire_id=${proprietaireId}`)
       .then((lignes) => {
         if (!annule) {
           setErreurChauffeurs(undefined);
@@ -378,7 +379,7 @@ export default function FicheProprietaire({ params }: { params: Promise<{ id: st
         <div className="space-y-4">
           {voitDocuments && (
             <SectionRepliable titre="Historique des documents" icon={FileCheck2}>
-              <DocumentHistoryList endpoint={`/documents/historique/proprietaire/${fiche.id}`} />
+              <DocumentHistoryList endpoint={documentsRoutes.historiqueEntite("proprietaire", fiche.id)} />
             </SectionRepliable>
           )}
           <HistoriqueStatuts
@@ -399,7 +400,7 @@ export default function FicheProprietaire({ params }: { params: Promise<{ id: st
           onClose={() => setEdition(null)}
           onSaved={() =>
             // La réponse de la photo ne contient pas les jointures du compte
-            api<Proprietaire>(`/proprietaires/${id}`).then(setFiche)
+            api<Proprietaire>(proprietairesRoutes.detail(id)).then(setFiche)
           }
         />
       )}

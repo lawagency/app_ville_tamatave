@@ -11,6 +11,7 @@ import PasswordInput from "@/components/PasswordInput";
 import PortailHeader from "@/components/proprietaire/PortailHeader";
 import { Field } from "@/components/ui";
 import { api } from "@/lib/api";
+import { authRoutes } from "@/lib/apiRoutes";
 
 type Reponse = { identifiant: string; message: string };
 
@@ -48,7 +49,7 @@ export default function ProprietaireInscription() {
     setError(undefined);
     setLoading(true);
     try {
-      setInscrit(await api<Reponse>("/auth/inscription", "POST", body));
+      setInscrit(await api<Reponse>(authRoutes.inscription, "POST", body));
     } catch (err) {
       setError((err as Error).message);
     } finally {

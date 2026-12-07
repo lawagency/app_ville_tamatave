@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { authRoutes } from "@/lib/apiRoutes";
 
 export type SessionUser = {
   nom: string;
@@ -28,7 +29,7 @@ function getTokenFromRequest(request: NextRequest): string | null {
  */
 async function verifyTokenWithAPI(token: string): Promise<SessionUser | null> {
   try {
-    const res = await fetch(`${API_URL}/auth/moi`, {
+    const res = await fetch(`${API_URL}${authRoutes.moi}`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },

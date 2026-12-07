@@ -19,6 +19,7 @@ import PasswordInput from "@/components/PasswordInput";
 import PhotoInput from "@/components/PhotoInput";
 import { Field } from "@/components/ui";
 import { api, fichierUrl } from "@/lib/api";
+import { chauffeursRoutes, parametresIndentifiantsRoutes, typesChauffeursRoutes } from "@/lib/apiRoutes";
 import { peutVoir } from "@/lib/espaces";
 import { useAction } from "@/lib/useAction";
 import type { Chauffeur, TypeChauffeurPropose } from "@/types";
@@ -103,7 +104,7 @@ export default function ChauffeurFormModal({
 }: Props) {
   const mairie = espace === "mairie";
   const store = mairie ? useChauffeursStore : useMesChauffeursStore;
-  const chemin = mairie ? "/chauffeurs" : "/chauffeurs/mes-chauffeurs";
+  const chemin = mairie ? chauffeursRoutes.list : chauffeursRoutes.mesChauffeurs;
   const user = useAuthStore((s) => s.user);
   const voitProprietaires = mairie && peutVoir(user, "proprietaires");
   const typesMairie = useTypesChauffeursStore((s) => s.items);
@@ -118,7 +119,7 @@ export default function ChauffeurFormModal({
   useEffect(() => {
     if (!mairie) {
       // Le propriétaire n'a pas accès au paramétrage : route dédiée aux types actifs
-      api<TypePropose[]>("/chauffeurs/mes-chauffeurs/types")
+      api<TypePropose[]>(chauffeursRoutes.mesChauffeursTypes)
         .then(setTypesProprietaire)
         .catch(() => setTypesProprietaire([]));
       return;
@@ -131,7 +132,7 @@ export default function ChauffeurFormModal({
   // (route ouverte à tout compte connecté, propriétaire compris)
   useEffect(() => {
     if (editing) return;
-    api<{ identifiant: string }>("/parametres-indentifiants/prochain/chauffeur")
+    api<{ identifiant: string }>(parametresIndentifiantsRoutes.prochain("chauffeur"))
       .then((r) => setProchain(r.identifiant))
       .catch(() => setProchain(null));
   }, [editing]);

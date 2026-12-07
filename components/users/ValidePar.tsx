@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Skeleton from "@/components/Skeleton";
 import { api } from "@/lib/api";
+import { usersRoutes } from "@/lib/apiRoutes";
 import { useUsersStore } from "@/stores";
 import type { User } from "@/types";
 
@@ -23,7 +24,7 @@ export default function ValidePar({ userId }: { userId: number }) {
 
   useEffect(() => {
     let actif = true;
-    api<Fiche>(`/users/${userId}`)
+    api<Fiche>(usersRoutes.detail(userId))
       .then((fiche) => actif && setValidateurId(fiche.valide_par ? String(fiche.valide_par) : null))
       .catch((e: Error) => actif && setError(e.message));
     return () => {
@@ -37,7 +38,7 @@ export default function ValidePar({ userId }: { userId: number }) {
   useEffect(() => {
     if (!validateurId || dansLaListe) return;
     let actif = true;
-    api<User>(`/users/${validateurId}`)
+    api<User>(usersRoutes.detail(validateurId))
       .then((v) => actif && setNomCharge(nomComplet(v)))
       .catch(() => actif && setNomCharge(`Utilisateur n°${validateurId}`));
     return () => {

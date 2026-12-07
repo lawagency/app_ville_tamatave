@@ -41,6 +41,7 @@ import PhotoAgrandie from "@/components/PhotoAgrandie";
 import Skeleton from "@/components/Skeleton";
 import { Avatar, DataTable, StatusDot } from "@/components/ui";
 import { api, fichierUrl, formatDate } from "@/lib/api";
+import { vehiculesRoutes, documentsRoutes } from "@/lib/apiRoutes";
 import { afficherTelephone } from "@/lib/formats";
 import { peutVoir } from "@/lib/espaces";
 import { useAction } from "@/lib/useAction";
@@ -192,13 +193,13 @@ export default function FicheVehicule({
   const action = useAction();
 
   const historique = useHistorique<HistoriqueStatutVehicule>(
-    mairie ? `/vehicules/${id}/historique` : null,
+    mairie ? vehiculesRoutes.historique(id) : null,
   );
   const proprietes = useHistorique<ProprieteVehicule>(
-    mairie ? `/vehicules/${id}/proprietes` : null,
+    mairie ? vehiculesRoutes.proprietes(id) : null,
   );
   const attributions = useHistorique<AttributionChauffeur>(
-    mairie ? `/vehicules/${id}/attributions` : null,
+    mairie ? vehiculesRoutes.attributions(id) : null,
   );
 
   const charger = useCallback(
@@ -512,7 +513,7 @@ export default function FicheVehicule({
         <div className="space-y-4">
           {voitDocuments && (
             <SectionRepliable titre="Historique des documents" icon={FileCheck2}>
-              <DocumentHistoryList endpoint={`/documents/historique/vehicule/${fiche.id}`} />
+              <DocumentHistoryList endpoint={documentsRoutes.historiqueEntite("vehicule", fiche.id)} />
             </SectionRepliable>
           )}
           <HistoriqueStatuts

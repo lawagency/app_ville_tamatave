@@ -20,6 +20,7 @@ import {
 } from "@/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { portailRoutes } from "@/lib/apiRoutes";
 
 type ResultatRecherche = {
   type: "vehicule" | "chauffeur" | "proprietaire";
@@ -81,7 +82,7 @@ function RechercheContent() {
       setError(null);
       try {
         const res = await fetch(
-          `${API_URL}/portail/recherche?q=${encodeURIComponent(q)}`,
+          `${API_URL}${portailRoutes.recherche}?q=${encodeURIComponent(q)}`,
         );
         const data = await res.json().catch(() => null);
         if (annule) return;

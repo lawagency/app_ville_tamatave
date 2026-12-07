@@ -18,6 +18,7 @@ import PasswordInput from "@/components/PasswordInput";
 import PhotoInput from "@/components/PhotoInput";
 import { Field } from "@/components/ui";
 import { api, fichierUrl } from "@/lib/api";
+import { proprietairesRoutes, parametresIndentifiantsRoutes } from "@/lib/apiRoutes";
 import { useAction } from "@/lib/useAction";
 import type { Proprietaire } from "@/types";
 import { useProprietairesStore } from "@/stores";
@@ -89,7 +90,7 @@ export default function ProprietaireFormModal({
   // Aperçu seulement : l'API attribue l'identifiant à l'enregistrement
   useEffect(() => {
     if (editing) return;
-    api<{ identifiant: string }>("/parametres-indentifiants/prochain/proprietaire")
+    api<{ identifiant: string }>(parametresIndentifiantsRoutes.prochain("proprietaire"))
       .then((r) => setProchain(r.identifiant))
       .catch(() => setProchain(null));
   }, [editing]);
@@ -111,7 +112,7 @@ export default function ProprietaireFormModal({
           const envoi = new FormData();
           envoi.append("photo", photo);
           enregistree = await api<Proprietaire>(
-            `/proprietaires/${enregistree.id}/photo`,
+            proprietairesRoutes.photo(enregistree.id),
             "POST",
             envoi,
           );

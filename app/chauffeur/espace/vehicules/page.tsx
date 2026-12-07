@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Info } from "lucide-react";
 import TableVehicules from "@/components/vehicules/TableVehicules";
 import { api } from "@/lib/api";
+import { vehiculesRoutes } from "@/lib/apiRoutes";
 import type { Vehicule } from "@/types";
 
 /** Véhicules que conduit le chauffeur connecté (lecture seule). */
@@ -13,7 +14,7 @@ export default function MesVehiculesChauffeurPage() {
   const [erreur, setErreur] = useState<string>();
 
   useEffect(() => {
-    api<Vehicule[]>("/vehicules/moi")
+    api<Vehicule[]>(vehiculesRoutes.moi)
       .then(setVehicules)
       .catch((e: Error) => setErreur(e.message))
       .finally(() => setLoading(false));

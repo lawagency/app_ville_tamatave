@@ -5,6 +5,7 @@ import { ClipboardCheck, WifiOff } from "lucide-react";
 import LoadingButton from "@/components/LoadingButton";
 import { Field } from "@/components/ui";
 import { api } from "@/lib/api";
+import { controlesRoutes } from "@/lib/apiRoutes";
 import { queueOfflineControle } from "@/lib/offlineControl";
 import { toast, useOfflineStore } from "@/stores";
 import {
@@ -73,7 +74,7 @@ export default function ControleRapideForm({
     try {
       if (online) {
         try {
-          await api("/controles", "POST", payload);
+          await api(controlesRoutes.list, "POST", payload);
           toast.success("Contrôle enregistré");
         } catch (err) {
           // Si le réseau vient de couper pendant la requête, on bascule en file locale

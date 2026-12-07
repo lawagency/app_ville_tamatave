@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { documentsRoutes } from "@/lib/apiRoutes";
 import type { Document } from "@/types";
 
 type EntityType = "chauffeur" | "proprietaire";
@@ -23,7 +24,7 @@ export function useEntityDocuments(entityType: EntityType, entityId?: number) {
     setError(undefined);
     try {
       const response = await api<DocumentResponse>(
-        `/documents?${entityType}_id=${entityId}`,
+        `${documentsRoutes.list}?${entityType}_id=${entityId}`,
       );
       const rows = Array.isArray(response) ? response : response.data ?? [];
       setDocuments(

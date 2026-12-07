@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { FlaskConical } from "lucide-react";
 import { Field, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
+import { parametresAutorisationCirculationRoutes } from "@/lib/apiRoutes";
 import { peutVoir } from "@/lib/espaces";
 import { useAction } from "@/lib/useAction";
 import {
@@ -58,7 +59,7 @@ export default function TestEvaluationAutorisation() {
     const ok = await action.run(async () => {
       setResultat(
         await api<ResultatEvaluationAutorisation>(
-          "/parametres-autorisation-circulation/evaluer",
+          parametresAutorisationCirculationRoutes.evaluer,
           "POST",
           body,
         ),

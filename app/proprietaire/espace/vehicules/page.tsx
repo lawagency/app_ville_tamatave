@@ -12,6 +12,7 @@ import { ConfirmDialog } from "@/components/Modal";
 import { peutVoir } from "@/lib/espaces";
 import { api } from "@/lib/api";
 import { chargerVentes, statutVente, ventesActivesParVehicule } from "@/lib/ventesVehicules";
+import { ventesVehiculesRoutes } from "@/lib/apiRoutes";
 import type { Vehicule, VenteVehicule } from "@/types";
 import { useAuthStore, useMesVehiculesStore } from "@/stores";
 import { useAction } from "@/lib/useAction";
@@ -46,7 +47,7 @@ export default function MesVehiculesPage() {
     if (!peutVoirVentes) return;
     setVentesError(undefined);
     try {
-      const ventesChargees = await chargerVentes("/ventes-vehicules/mes-ventes");
+      const ventesChargees = await chargerVentes(ventesVehiculesRoutes.mesVentes);
       setVentes(ventesChargees);
       setVenteStatuts(ventesActivesParVehicule(ventesChargees));
     } catch (e) {
@@ -64,7 +65,7 @@ export default function MesVehiculesPage() {
   async function annulerVente() {
     if (!venteAAnnuler) return;
     const ok = await annulation.run(async () => {
-      await api(`/ventes-vehicules/${venteAAnnuler.id}/annuler`, "POST");
+      await api(ventesVehiculesRoutes.annuler(venteAAnnuler.id), "POST");
       await Promise.all([
         chargerMesVentes(),
         useMesVehiculesStore.getState().fetchAll({ force: true }),

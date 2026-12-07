@@ -28,6 +28,7 @@ export async function lienAlerte(
 
   if (alerte.type_alerte.startsWith("document_") && (alerte.document_id ?? alerte.cible_id)) {
     const documentId = alerte.document_id ?? alerte.cible_id;
+    if (!documentId) return "/admin/documents";
     const document = await api<Document>(documentsRoutes.detail(documentId));
     return (
       (estProprietaire ? "/proprietaire/espace/documents" : null) ??

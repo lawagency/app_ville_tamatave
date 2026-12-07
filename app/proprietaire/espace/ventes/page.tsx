@@ -9,15 +9,16 @@ import { api } from "@/lib/api";
 import { peutVoir } from "@/lib/espaces";
 import { useAction } from "@/lib/useAction";
 import { chargerVentes, nomVehiculeVente, statutVente } from "@/lib/ventesVehicules";
+import { ventesVehiculesRoutes } from "@/lib/apiRoutes";
 import { useAuthStore } from "@/stores";
 import type { VenteVehicule } from "@/types";
 
 type Onglet = "marche" | "ventes" | "achats";
 
 const ONGLETS: { key: Onglet; label: string; path: string }[] = [
-  { key: "marche", label: "Véhicules en vente", path: "/ventes-vehicules?statut=en_vente" },
-  { key: "ventes", label: "Mes ventes", path: "/ventes-vehicules/mes-ventes" },
-  { key: "achats", label: "Mes demandes d’achat", path: "/ventes-vehicules/mes-achats" },
+  { key: "marche", label: "Véhicules en vente", path: `${ventesVehiculesRoutes.list}?statut=en_vente` },
+  { key: "ventes", label: "Mes ventes", path: ventesVehiculesRoutes.mesVentes },
+  { key: "achats", label: "Mes demandes d’achat", path: ventesVehiculesRoutes.mesAchats },
 ];
 
 export default function VentesProprietairePage() {
@@ -45,7 +46,7 @@ export default function VentesProprietairePage() {
       if (!ongletCourant) return;
       const ventes = await chargerVentes(ongletCourant.path);
       if (onglet === "marche") {
-        const mesVentes = await chargerVentes("/ventes-vehicules/mes-ventes");
+        const mesVentes = await chargerVentes(ventesVehiculesRoutes.mesVentes);
         const idsPropres = new Set(mesVentes.map((vente) => vente.id));
         if (identifiantDemande === demande.current) {
           setRows(
@@ -75,7 +76,7 @@ export default function VentesProprietairePage() {
 
   async function accepter(vente: VenteVehicule) {
     const ok = await action.run(async () => {
-      await api(`/ventes-vehicules/${vente.id}/accepter`, "POST");
+      await api(ventesVehiculesRoutes.accepter(vente.id), "POST");
       setOnglet("achats");
     }, "Demande d'achat transmise à la mairie");
     return ok;
@@ -84,7 +85,7 @@ export default function VentesProprietairePage() {
   async function annulerVente() {
     if (!venteAAnnuler) return;
     const ok = await annulation.run(async () => {
-      await api(`/ventes-vehicules/${venteAAnnuler.id}/annuler`, "POST");
+      await api(ventesVehiculesRoutes.annuler(venteAAnnuler.id), "POST");
       await charger();
     }, "Vente annulée");
     if (ok) setVenteAAnnuler(null);

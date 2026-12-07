@@ -7,6 +7,7 @@ import FormModal, { FormSection } from "@/components/FormModal";
 import PhotoInput from "@/components/PhotoInput";
 import { Field } from "@/components/ui";
 import { api, fichierUrl } from "@/lib/api";
+import { vehiculesRoutes, parametresIndentifiantsRoutes } from "@/lib/apiRoutes";
 import { useAction } from "@/lib/useAction";
 import type { OptionsVehicule, Vehicule } from "@/types";
 import {
@@ -91,10 +92,10 @@ export default function VehiculeFormModal({
   const enregistrement = useAction();
 
   useEffect(() => {
-    api<OptionsVehicule>(`${chemin}/options`)
+    api<OptionsVehicule>(vehiculesRoutes.options)
       .then(setOptions)
       .catch(() => setOptions({ types: [], categories: [] }));
-  }, [chemin]);
+  }, []);
 
   // Listes de propriétaires et chauffeurs : seulement à la création
   useEffect(() => {
@@ -106,7 +107,7 @@ export default function VehiculeFormModal({
       useMesChauffeursStore.getState().fetchAll();
     }
     // Aperçu seulement : l'API attribue l'identifiant à l'enregistrement
-    api<{ identifiant: string }>("/parametres-indentifiants/prochain/vehicule")
+    api<{ identifiant: string }>(parametresIndentifiantsRoutes.prochain("vehicule"))
       .then((r) => setProchain(r.identifiant))
       .catch(() => setProchain(null));
   }, [editing, mairie]);

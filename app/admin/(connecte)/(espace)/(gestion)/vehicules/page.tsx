@@ -26,6 +26,7 @@ import {
 import { api } from "@/lib/api";
 import { peutVoir } from "@/lib/espaces";
 import { chargerVentes, ventesActivesParVehicule } from "@/lib/ventesVehicules";
+import { vehiculesRoutes, ventesVehiculesRoutes } from "@/lib/apiRoutes";
 import { useAction } from "@/lib/useAction";
 import type { Vehicule } from "@/types";
 import { useAuthStore, useVehiculesStore } from "@/stores";
@@ -70,7 +71,7 @@ export default function VehiculesPage() {
   useEffect(() => {
     if (section !== "vehicules" || !voitVentes) return;
     let annule = false;
-    void chargerVentes("/ventes-vehicules")
+    void chargerVentes(ventesVehiculesRoutes.list)
       .then((ventes) => {
         if (annule) return;
         setVentesError(undefined);
@@ -109,7 +110,7 @@ export default function VehiculesPage() {
 
   function retirerChauffeur(v: Vehicule) {
     return action.run(async () => {
-      await api(`/vehicules/${v.id}/chauffeur`, "DELETE");
+      await api(vehiculesRoutes.chauffeur(v.id), "DELETE");
       await vehicules.fetchAll({ force: true });
     }, `${v.immatriculation} n'a plus de chauffeur`);
   }

@@ -17,6 +17,7 @@ import { Field } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAction } from "@/lib/useAction";
 import { STATUTS_VEHICULE, type Chauffeur, type StatutVehicule, type Vehicule } from "@/types";
+import { vehiculesRoutes } from "@/lib/apiRoutes";
 import {
   useChauffeursStore,
   useMesChauffeursStore,
@@ -45,8 +46,8 @@ export type EspaceVehicule = "mairie" | "proprietaire";
 /** Routes et store selon l'espace : `/vehicules` (mairie) ou `/vehicules/mes-vehicules`. */
 export const routesVehicule = (espace: EspaceVehicule) =>
   espace === "mairie"
-    ? { chemin: "/vehicules", store: useVehiculesStore }
-    : { chemin: "/vehicules/mes-vehicules", store: useMesVehiculesStore };
+    ? { chemin: vehiculesRoutes.list, store: useVehiculesStore }
+    : { chemin: vehiculesRoutes.mesVehicules, store: useMesVehiculesStore };
 
 /**
  * Changement de statut par la mairie, avec la justification gardée dans l'historique.
@@ -147,7 +148,7 @@ export function ChangerProprietaireModal({
     const proprietaire_id = Number(new FormData(e.currentTarget).get("proprietaire_id"));
     let v: Vehicule | null = null;
     const ok = await action.run(async () => {
-      v = await api<Vehicule>(`/vehicules/${vehicule.id}/proprietaire`, "POST", {
+      v = await api<Vehicule>(vehiculesRoutes.proprietaire(vehicule.id), "POST", {
         proprietaire_id,
       });
       await useVehiculesStore.getState().fetchAll({ force: true });

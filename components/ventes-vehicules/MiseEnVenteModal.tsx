@@ -6,6 +6,7 @@ import LoadingButton from "@/components/LoadingButton";
 import { Field } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAction } from "@/lib/useAction";
+import { ventesVehiculesRoutes } from "@/lib/apiRoutes";
 import type { Vehicule } from "@/types";
 
 type Props = {
@@ -26,7 +27,7 @@ export default function MiseEnVenteModal({ vehicule, onClose, onSaved }: Props) 
       if (!Number.isInteger(vehiculeId) || vehiculeId <= 0) {
         throw new Error("L’identifiant du véhicule est invalide. Rechargez la page puis réessayez.");
       }
-      await api("/ventes-vehicules/mise-en-vente", "POST", {
+      await api(ventesVehiculesRoutes.miseEnVente, "POST", {
         vehicule_id: vehiculeId,
         prix,
         notes: String(form.get("notes") ?? "").trim() || null,

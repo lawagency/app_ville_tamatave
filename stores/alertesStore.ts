@@ -9,8 +9,8 @@ type AlertesState = {
   loading: boolean;
   error?: string;
   fetchAll: () => Promise<void>;
-  markAsRead: (id: number) => Promise<void>;
-  traiter: (id: number, action: "traiter" | "ignorer") => Promise<void>;
+  markAsRead: (id: number | string) => Promise<void>;
+  traiter: (id: number | string, action: "traiter" | "ignorer") => Promise<void>;
 };
 
 export const useAlertesStore = create<AlertesState>()((set, get) => ({

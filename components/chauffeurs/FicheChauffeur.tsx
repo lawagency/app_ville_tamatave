@@ -36,6 +36,7 @@ import PhotoAgrandie from "@/components/PhotoAgrandie";
 import StatutBadge from "@/components/users/StatutBadge";
 import { Avatar } from "@/components/ui";
 import { api, fichierUrl, formatDate } from "@/lib/api";
+import { chauffeursRoutes, documentsRoutes } from "@/lib/apiRoutes";
 import { afficherTelephone, formaterCin } from "@/lib/formats";
 import {
   STATUTS_CHAUFFEUR,
@@ -99,14 +100,14 @@ export default function FicheChauffeur({ params }: { params: Promise<{ id: strin
 
   const charger = useCallback(
     () =>
-      api<Chauffeur>(`/chauffeurs/${id}`)
+      api<Chauffeur>(chauffeursRoutes.detail(id))
         .then(setFiche)
         .catch((e: Error) => setErreur(e.message)),
     [id],
   );
 
   const chargerHistorique = useCallback(() => {
-    api<HistoriqueStatutChauffeur[]>(`/chauffeurs/${id}/historique`)
+    api<HistoriqueStatutChauffeur[]>(chauffeursRoutes.historique(id))
       .then((lignes) => {
         setErreurHistorique(undefined);
         setHistorique(lignes);
@@ -360,7 +361,7 @@ export default function FicheChauffeur({ params }: { params: Promise<{ id: strin
         <div className="space-y-6">
           {voitDocuments && (
             <SectionRepliable titre="Historique des documents" icon={FileCheck2}>
-              <DocumentHistoryList endpoint={`/documents/historique/chauffeur/${fiche.id}`} />
+              <DocumentHistoryList endpoint={documentsRoutes.historiqueEntite("chauffeur", fiche.id)} />
             </SectionRepliable>
           )}
           <HistoriqueStatuts

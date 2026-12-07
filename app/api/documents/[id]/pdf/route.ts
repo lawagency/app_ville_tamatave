@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { documentsRoutes } from "@/lib/apiRoutes";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -18,7 +19,7 @@ export async function POST(
     const { template = "standard" } = await request.json().catch(() => ({}));
     const { id: documentId } = await ctx.params;
 
-    const docRes = await fetch(`${API_URL}/documents/${documentId}`, {
+    const docRes = await fetch(`${API_URL}${documentsRoutes.detail(documentId)}`, {
       headers: { Authorization: `Bearer ${session.access_token}` },
       cache: "no-store",
     });

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { vehiculesRoutes } from "@/lib/apiRoutes";
 import type { Vehicule } from "@/types";
 import TableVehicules from "./TableVehicules";
 
@@ -16,7 +17,7 @@ export function useVehiculesLies(
 
   useEffect(() => {
     if (!actif) return;
-    api<Vehicule[]>(`/vehicules?${filtre}=${id}`)
+    api<Vehicule[]>(`${vehiculesRoutes.list}?${filtre}=${id}`)
       .then(setVehicules)
       .catch((e: Error) => setErreur(e.message));
   }, [filtre, id, actif]);

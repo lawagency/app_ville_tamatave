@@ -15,6 +15,7 @@ import {
   nomVehiculeVente,
   statutVente,
 } from "@/lib/ventesVehicules";
+import { ventesVehiculesRoutes } from "@/lib/apiRoutes";
 import { useAuthStore, useProprietairesStore, useVehiculesStore } from "@/stores";
 import type { VenteVehicule } from "@/types";
 
@@ -42,7 +43,7 @@ export default function VentesAdminPanel() {
     setLoading(true);
     setError(undefined);
     try {
-      setRows(await chargerVentes("/ventes-vehicules"));
+      setRows(await chargerVentes(ventesVehiculesRoutes.list));
     } catch (e) {
       setRows([]);
       setError(e instanceof Error ? e.message : "Impossible de charger les ventes.");
@@ -84,7 +85,7 @@ export default function VentesAdminPanel() {
     const { vente, statut } = decision;
     const ok = await moderation.run(
       async () => {
-        await api(`/ventes-vehicules/${vente.id}/valider`, "PATCH", {
+        await api(ventesVehiculesRoutes.valider(vente.id), "PATCH", {
           statut_validation: statut,
         });
         await Promise.all([charger(), useVehiculesStore.getState().fetchAll({ force: true })]);

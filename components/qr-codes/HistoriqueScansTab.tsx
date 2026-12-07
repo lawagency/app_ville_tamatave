@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { RefreshCw, Search } from "lucide-react";
 import { DataTable, StatusBadge, type Column } from "@/components/ui";
 import { api, formatDateTime } from "@/lib/api";
+import { qrCodesRoutes } from "@/lib/apiRoutes";
 import { CIBLES_QR_CODE, type QrCode, type QrConsultation } from "@/types";
 
 type Props = {
@@ -51,7 +52,7 @@ export default function HistoriqueScansTab({
       setError(undefined);
       try {
         const query = qrCodeFiltreId ? `?qrCodeId=${encodeURIComponent(qrCodeFiltreId)}` : "";
-        const res = await api<ApiConsultations>(`/qr-codes/consultations${query}`);
+        const res = await api<ApiConsultations>(`${qrCodesRoutes.consultations}${query}`);
         if (!annule) {
           setItems(Array.isArray(res) ? res : (res.data ?? []));
         }

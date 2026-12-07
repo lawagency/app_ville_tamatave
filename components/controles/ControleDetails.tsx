@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Skeleton from "@/components/Skeleton";
 import { DetailPanel, StatusDot, type Tone } from "@/components/ui";
 import { api, formatDate } from "@/lib/api";
+import { controlesRoutes } from "@/lib/apiRoutes";
 import { GRAVITES, TYPES_ANOMALIE, TYPES_CONTROLE, type Anomalie, type Controle } from "@/types";
 import ResultatDot from "./ResultatDot";
 
@@ -21,7 +22,7 @@ export default function ControleDetails({ controle }: { controle: Controle }) {
 
   useEffect(() => {
     let actif = true;
-    api<Controle & { anomalies: Anomalie[] }>(`/controles/${controle.id}`)
+    api<Controle & { anomalies: Anomalie[] }>(controlesRoutes.detail(controle.id))
       .then((c) => actif && setAnomalies(c.anomalies))
       .catch((e: Error) => actif && setError(e.message));
     return () => {

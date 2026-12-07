@@ -6,6 +6,7 @@ import { FilterTabs, PageHeader } from "@/components/ui";
 import DocumentsAdministratifs from "@/components/documents/DocumentsAdministratifs";
 import DocumentHistoryList from "@/components/documents/DocumentHistoryList";
 import { api } from "@/lib/api";
+import { documentsRoutes } from "@/lib/apiRoutes";
 import type { Document, TypeDocument } from "@/types";
 import { useMaFicheStore } from "@/stores";
 
@@ -33,8 +34,8 @@ export default function DocumentsPage() {
     setError(undefined);
     try {
       const [documentsResponse, typesResponse] = await Promise.all([
-        api<ApiList<Document>>("/documents/mes-documents"),
-        api<ApiList<TypeDocument>>("/documents/mes-documents/types"),
+        api<ApiList<Document>>(documentsRoutes.mesDocuments),
+        api<ApiList<TypeDocument>>(documentsRoutes.mesDocumentsTypes),
       ]);
       setDocuments(listFromResponse(documentsResponse));
       setTypes(listFromResponse(typesResponse));
@@ -99,7 +100,7 @@ export default function DocumentsPage() {
             Historique de mes documents
           </h2>
           {fiche ? (
-            <DocumentHistoryList endpoint={`/documents/historique/proprietaire/${fiche.id}`} />
+            <DocumentHistoryList endpoint={documentsRoutes.historiqueEntite("proprietaire", fiche.id)} />
           ) : (
             <p className="p-6 text-sm text-text-muted">Chargement de votre fiche...</p>
           )}

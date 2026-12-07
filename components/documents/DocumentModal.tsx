@@ -6,6 +6,7 @@ import DatePicker from "@/components/DatePicker";
 import FormModal from "@/components/FormModal";
 import DragDropUpload, { type UploadedFile } from "@/components/documents/DragDropUpload";
 import { api } from "@/lib/api";
+import { documentsRoutes, typesDocumentsRoutes, typesDocumentsSousTypesRoutes } from "@/lib/apiRoutes";
 import {
   libelleStatutDocument,
   statutDocumentAffiche,
@@ -181,7 +182,7 @@ export default function DocumentModal({
   // Chargement des types de documents
   useEffect(() => {
     api<ApiList<ModalTypeDocument>>(
-      soumissionProprietaire ? "/documents/mes-documents/types" : "/types-documents",
+      soumissionProprietaire ? documentsRoutes.mesDocumentsTypes : typesDocumentsRoutes.list,
     )
       .then((data) => setDocTypes(listFromResponse(data)))
       .catch(() => setDocTypes([]))
@@ -201,8 +202,8 @@ export default function DocumentModal({
       try {
         const response = await api<ApiList<SousTypeDocument>>(
           soumissionProprietaire
-            ? `/documents/mes-documents/sous-types?type_document_id=${typeId}`
-            : `/types-documents-sous-types?type_document_id=${typeId}`,
+            ? `${documentsRoutes.mesDocumentsSousTypes}?type_document_id=${typeId}`
+            : `${typesDocumentsSousTypesRoutes.list}?type_document_id=${typeId}`,
         );
         if (!cancelled) setSousTypes(listFromResponse(response));
       } catch {
@@ -354,9 +355,9 @@ export default function DocumentModal({
           throw new Error("Veuillez terminer l’import du fichier avant d’enregistrer le document.");
         }
         enregistre = editing
-          ? await api<Document>(`/documents/${editing.id}`, "PATCH", body)
+          ? await api<Document>(documentsRoutes.detail(editing.id), "PATCH", body)
           : await api<Document>(
-              soumissionProprietaire ? "/documents/mes-documents" : "/documents",
+              soumissionProprietaire ? documentsRoutes.mesDocuments : documentsRoutes.list,
               "POST",
               body,
             );
@@ -526,7 +527,7 @@ export default function DocumentModal({
             autoUpload
             entityType={targetType}
             entityId={targetId}
-            uploadEndpoint={soumissionProprietaire ? "/documents/mes-documents/upload" : undefined}
+            uploadEndpoint={soumissionProprietaire ? documentsRoutes.mesDocumentsUpload : undefined}
             onFileSelected={(file) => {
               setSelectedFile(file);
               setUploadedFile(null);

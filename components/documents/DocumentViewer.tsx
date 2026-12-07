@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X, Download, RotateCcw, RotateCw, ZoomIn, ZoomOut, FileText, History, Printer } from "lucide-react";
 import { fichierUrl } from "@/lib/api";
+import { documentsRoutes } from "@/lib/apiRoutes";
 import type { Document } from "@/types";
 import DocumentHistoryList from "@/components/documents/DocumentHistoryList";
 
@@ -146,7 +147,7 @@ export default function DocumentViewer({ document, onClose, onDownload }: Docume
               <h3 className="border-b border-border p-3 font-semibold text-text-main">
                 Historique du document
               </h3>
-              <DocumentHistoryList endpoint={`/documents/${document.id}/historique`} />
+              <DocumentHistoryList endpoint={documentsRoutes.historique(document.id)} />
             </section>
           )}
           <div className="flex min-h-0 flex-1 items-center justify-center">

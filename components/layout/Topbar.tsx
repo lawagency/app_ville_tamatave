@@ -95,20 +95,20 @@ export default function Topbar() {
     if (voitProprietaires) useProprietairesStore.getState().fetchAll();
     if (!voitAlertes) return;
 
-    const actualiser = (notifierNouvelles: boolean) => {
+    const actualiser = () => {
       if (document.visibilityState === "visible") {
-        void useAlertesStore.getState().fetchAll({ notifierNouvelles });
+        void useAlertesStore.getState().fetchAll();
       }
     };
-    const actualiserAuRetour = () => actualiser(true);
+    const actualiserAuRetour = () => actualiser();
     const activerAudioAuGeste = () => {
       activerSonAlertes();
       document.removeEventListener("pointerdown", activerAudioAuGeste);
       document.removeEventListener("keydown", activerAudioAuGeste);
     };
 
-    void Promise.resolve().then(() => actualiser(false));
-    const intervalle = window.setInterval(() => actualiser(true), 30_000);
+    void Promise.resolve().then(() => actualiser());
+    const intervalle = window.setInterval(() => actualiser(), 30_000);
     document.addEventListener("visibilitychange", actualiserAuRetour);
     window.addEventListener("focus", actualiserAuRetour);
     document.addEventListener("pointerdown", activerAudioAuGeste);
@@ -148,7 +148,7 @@ export default function Topbar() {
                 onClick={() => {
                   activerSonAlertes();
                   setNotificationsOpen(true);
-                  void useAlertesStore.getState().fetchAll({ notifierNouvelles: true });
+                  void useAlertesStore.getState().fetchAll();
                 }}
                 className="icon-btn relative"
                 aria-label="Notifications"

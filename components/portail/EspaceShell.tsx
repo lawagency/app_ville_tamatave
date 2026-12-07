@@ -144,9 +144,9 @@ export default function EspaceShell({ portail, liens, fiche, charger, vider, chi
 
   useEffect(() => {
     if (!autorise || !voitAlertes) return;
-    const actualiser = (notifierNouvelles: boolean) => {
+    const actualiser = () => {
       if (document.visibilityState === "visible") {
-        void useAlertesStore.getState().fetchAll({ notifierNouvelles });
+        void useAlertesStore.getState().fetchAll();
       }
     };
     const activerAudioAuGeste = () => {
@@ -154,9 +154,9 @@ export default function EspaceShell({ portail, liens, fiche, charger, vider, chi
       document.removeEventListener("pointerdown", activerAudioAuGeste);
       document.removeEventListener("keydown", activerAudioAuGeste);
     };
-    const actualiserAuRetour = () => actualiser(true);
-    void Promise.resolve().then(() => actualiser(false));
-    const intervalle = window.setInterval(() => actualiser(true), 30_000);
+    const actualiserAuRetour = () => actualiser();
+    void Promise.resolve().then(() => actualiser());
+    const intervalle = window.setInterval(() => actualiser(), 30_000);
     document.addEventListener("visibilitychange", actualiserAuRetour);
     window.addEventListener("focus", actualiserAuRetour);
     document.addEventListener("pointerdown", activerAudioAuGeste);
@@ -238,7 +238,7 @@ export default function EspaceShell({ portail, liens, fiche, charger, vider, chi
               onClick={() => {
                 activerSonAlertes();
                 setNotificationsOpen(true);
-                void useAlertesStore.getState().fetchAll({ notifierNouvelles: true });
+                void useAlertesStore.getState().fetchAll();
               }}
               className="icon-btn relative"
               aria-label="Notifications"

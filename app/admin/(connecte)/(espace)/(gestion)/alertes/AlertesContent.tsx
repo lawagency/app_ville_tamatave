@@ -9,6 +9,7 @@ import Skeleton from "@/components/Skeleton";
 import { Alerte, GRAVITES_ALERTE, STATUTS_ALERTE, TYPES_ALERTE } from "@/types";
 import { useAlertesStore } from "@/stores";
 import { api } from "@/lib/api";
+import { alertesRoutes } from "@/lib/apiRoutes";
 
 function StatutBadge({ statut }: { statut: STATUTS_ALERTE }) {
   const config = {
@@ -63,7 +64,9 @@ export function AlertesContent() {
 
   const handleTraiter = async (id: number, action: "traiter" | "ignorer") => {
     try {
-      await api(`/alertes/${id}/${action}`);
+      await api(alertesRoutes.traiter(id), "PATCH", {
+        statut: action === "ignorer" ? "ignoree" : "traitee",
+      });
       alertes.fetchAll();
     } catch (e) {
       console.error("Erreur lors du traitement:", e);
@@ -80,12 +83,7 @@ export function AlertesContent() {
     <div className="space-y-6">
       <PageHeader
         title="Alertes"
-        subtitle={
-          <span>
-            {alertesFiltrees.length} alerte{alertesFiltrees.length > 1 ? "s" : ""} {statutFiltre ? `(${statutFiltre})` : ""}
-            {graviteFiltre && ` — Gravité: ${graviteFiltre}`}
-          </span>
-        }
+        subtitle={`${alertesFiltrees.length} alerte${alertesFiltrees.length > 1 ? "s" : ""} ${statutFiltre ? `(${statutFiltre})` : ""}${graviteFiltre ? ` — Gravité: ${graviteFiltre}` : ""}`}
         action={
           <Link href="/admin" className="btn-ghost inline-flex items-center gap-2">
             <ChevronLeft className="size-4" />
@@ -119,7 +117,7 @@ export function AlertesContent() {
                   statutFiltre === key ? "bg-primary text-white" : "border border-border text-text-muted hover:bg-background"
                 }`}
               >
-                {value.label}
+                {value}
               </button>
             ))}
           </div>
@@ -200,13 +198,7 @@ export function AlertesContent() {
               label: "Cible",
               render: (a) => {
                 if (!a.cible_type || !a.cible_id) return "—";
-                const targetName = {
-                  vehicule: () => a.vehicule_id ? `Véhicule #${a.vehicule_id}` : "—",
-                  chauffeur: () => a.chauffeur_id ? `Chauffeur #${a.chauffeur_id}` : "—",
-                  proprietaire: () => a.proprietaire_id ? `Propriétaire #${a.proprietaire_id}` : "—",
-                  document: () => a.document_id ? `Document #${a.document_id}` : "—",
-                  controle: () => a.controle_id ? `Contrôle #${a.controle_id}` : "—",
-                }[a.cible_type as keyof typeof a]?.() ?? "—";
+                const targetName = `${a.cible_type.charAt(0).toUpperCase() + a.cible_type.slice(1)} #${a.cible_id}`;
                 return (
                   <Link href={`/${a.cible_type}s/${a.cible_id}`} className="text-primary hover:underline">
                     {targetName}
