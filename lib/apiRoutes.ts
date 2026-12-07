@@ -164,6 +164,7 @@ export const qrCodesRoutes = {
   list: '/qr-codes', // GET, POST
   consultations: '/qr-codes/consultations', // GET
   scan: (code: string) => `/qr-codes/scan/${code}`, // GET
+  cible: (type: string, id: number | string) => `/qr-codes/cible/${type}/${id}`, // GET public detail
   image: (id: number | string) => `/qr-codes/${id}/image`, // GET
   revoke: (id: number | string) => `/qr-codes/${id}/revoke`, // PATCH
 };

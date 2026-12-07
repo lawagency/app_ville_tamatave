@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Car, Contact, Search, UserRound, Shield } from "lucide-react";
 import ControleModal from "@/components/portail/ControleModal";
@@ -210,33 +211,41 @@ function RechercheContent() {
               return (
                 <article key={`${item.type}-${item.id}`} className="card mobile-flat space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-                        <Icon className="size-5" />
-                      </span>
-                      <div>
-                        <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-                          {meta.label}
+                    <Link
+                      href={`/recherche/${item.type}/${item.id}?q=${encodeURIComponent(qParam)}`}
+                      className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      aria-label={`Afficher les détails : ${item.libelle}`}
+                    >
+                      <div className="flex min-w-0 items-start gap-3">
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                          <Icon className="size-5" />
                         </span>
-                        <h2 className="font-bold text-text-main">{item.libelle}</h2>
-                        <div className="mt-1 flex flex-wrap gap-2 text-xs text-text-muted">
-                          {typeof details.couleur === "string" && details.couleur && (
-                            <span>Couleur : {details.couleur}</span>
-                          )}
-                          {typeof details.statut_professionnel === "string" &&
-                            details.statut_professionnel && (
-                              <span>Situation : {details.statut_professionnel}</span>
+                        <div>
+                          <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+                            {meta.label}
+                          </span>
+                          <h2 className="font-bold text-text-main">{item.libelle}</h2>
+                          <div className="mt-1 flex flex-wrap gap-2 text-xs text-text-muted">
+                            {typeof details.couleur === "string" && details.couleur && (
+                              <span>Couleur : {details.couleur}</span>
                             )}
+                            {typeof details.statut_professionnel === "string" &&
+                              details.statut_professionnel && (
+                                <span>Situation : {details.statut_professionnel}</span>
+                              )}
+                          </div>
                         </div>
                       </div>
-                    </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusBadge tone={statut.tone} label={statut.label} />
+                        {autorisation && (
+                          <StatusBadge tone={autorisation.tone} label={autorisation.label} />
+                        )}
+                      </div>
+                    </Link>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <StatusBadge tone={statut.tone} label={statut.label} />
-                      {autorisation && (
-                        <StatusBadge tone={autorisation.tone} label={autorisation.label} />
-                      )}
-                      {/* Bouton Contrôler - toujours visible */}
                       <button
                         type="button"
                         onClick={() => ouvrirControle(item)}
