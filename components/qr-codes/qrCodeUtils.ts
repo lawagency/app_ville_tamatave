@@ -16,13 +16,14 @@ export function imageUrlDuQrCode(
     "id" | "chemin_image" | "image_chemin" | "qr_image_chemin" | "fichier_chemin" | "image_url"
   >,
 ) {
-  if (qr.id) return `${process.env.NEXT_PUBLIC_API_URL}${qrCodesRoutes.image(qr.id)}`;
   if (qr.image_url) {
     if (/^(https?:|data:|blob:)/.test(qr.image_url)) return qr.image_url;
     return fichierUrl(qr.image_url);
   }
   const chemin = qr.chemin_image ?? qr.image_chemin ?? qr.qr_image_chemin ?? qr.fichier_chemin;
-  return fichierUrl(chemin);
+  if (chemin) return fichierUrl(chemin);
+  if (qr.id) return `${process.env.NEXT_PUBLIC_API_URL}${qrCodesRoutes.image(qr.id)}`;
+  return null;
 }
 
 type Lookups = {
@@ -80,7 +81,9 @@ export function libelleCibleQrCode(qr: QrCode, lookups: Lookups): { titre: strin
 }
 
 export async function telechargerImageQrCode(qr: QrCode) {
-  const url = imageUrlDuQrCode(qr);
+  const url = qr.id
+    ? `${process.env.NEXT_PUBLIC_API_URL}${qrCodesRoutes.image(qr.id)}`
+    : imageUrlDuQrCode(qr);
   if (!url) throw new Error("Image du QR code indisponible.");
 
   const nomFichier = `qr-${qr.cible_type}-${qr.code}.png`;
@@ -92,6 +95,11 @@ export async function telechargerImageQrCode(qr: QrCode) {
     });
     if (!res.ok) throw new Error(`Erreur ${res.status}`);
     const blob = await res.blob();
+    const bytes = new Uint8Array(await blob.slice(0, 8).arrayBuffer());
+    const signaturePng = [137, 80, 78, 71, 13, 10, 26, 10];
+    if (!signaturePng.every((byte, index) => bytes[index] === byte)) {
+      throw new Error("Le serveur n'a pas renvoyé une image PNG valide.");
+    }
     const objectUrl = URL.createObjectURL(blob);
     const lien = document.createElement("a");
     lien.href = objectUrl;
@@ -100,14 +108,7 @@ export async function telechargerImageQrCode(qr: QrCode) {
     lien.click();
     lien.remove();
     URL.revokeObjectURL(objectUrl);
-  } catch {
-    const lien = document.createElement("a");
-    lien.href = url;
-    lien.download = nomFichier;
-    lien.target = "_blank";
-    lien.rel = "noopener noreferrer";
-    document.body.appendChild(lien);
-    lien.click();
-    lien.remove();
+  } catch (error) {
+    throw error instanceof Error ? error : new Error("Échec du téléchargement du QR code.");
   }
 }
