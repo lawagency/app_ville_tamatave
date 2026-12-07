@@ -11,6 +11,7 @@ type FilterTabsProps<K extends string> = {
   tabs: FilterTab<K>[];
   value: K;
   onChange: (key: K) => void;
+  className?: string;
 };
 
 /** Couleur de l'onglet actif et du compteur, selon le ton. */
@@ -27,10 +28,11 @@ export default function FilterTabs<K extends string>({
   tabs,
   value,
   onChange,
+  className,
 }: FilterTabsProps<K>) {
   return (
     <div
-      className="flex flex-wrap gap-1 rounded-md border border-border bg-background p-1"
+      className={`flex flex-wrap gap-1 rounded-md border border-border bg-background p-1 ${className ?? ""}`}
       role="tablist"
     >
       {tabs.map((tab) => {

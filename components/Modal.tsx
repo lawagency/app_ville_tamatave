@@ -11,10 +11,18 @@ type ModalProps = {
   onClose: () => void;
   children: ReactNode;
   size?: "md" | "lg";
+  centered?: boolean;
 };
 
 /** Modale centrée sur la zone de contenu, à droite du menu latéral (réduit ou non). */
-export default function Modal({ open, title, onClose, children, size = "md" }: ModalProps) {
+export default function Modal({
+  open,
+  title,
+  onClose,
+  children,
+  size = "md",
+  centered = false,
+}: ModalProps) {
   const sidebarCollapsed = useUiStore((s) => s.sidebarCollapsed);
 
   useEffect(() => {
@@ -30,24 +38,36 @@ export default function Modal({ open, title, onClose, children, size = "md" }: M
     <>
       <div className="fixed inset-0 z-40 bg-slate-950/40" onClick={onClose} />
       <div
-        className={`pointer-events-none fixed inset-y-0 right-0 z-50 flex items-center justify-center p-6 transition-[left] duration-200 ${
-          sidebarCollapsed ? "left-20" : "left-60"
+        className={`pointer-events-none fixed z-50 flex items-center justify-center ${
+          centered
+            ? "inset-0 p-4 sm:p-6"
+            : `inset-y-0 right-0 p-6 transition-[left] duration-200 ${
+                sidebarCollapsed ? "left-20" : "left-60"
+              }`
         }`}
       >
         <div
           role="dialog"
           aria-modal="true"
           className={`card pointer-events-auto flex max-h-full w-full flex-col p-0 shadow-xl ${
-            size === "lg" ? "max-w-3xl" : "max-w-lg"
-          }`}
+            centered ? "min-w-0 overflow-hidden" : ""
+          } ${size === "lg" ? "max-w-3xl" : "max-w-lg"}`}
         >
-          <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <div
+            className={`flex items-center justify-between border-b border-border ${
+              centered
+                ? "shrink-0 gap-3 px-4 py-3 sm:px-6 sm:py-4"
+                : "px-6 py-4"
+            }`}
+          >
             <h2 className="text-lg font-semibold text-primary">{title}</h2>
             <button onClick={onClose} className="icon-btn" aria-label="Fermer">
               <X className="size-5" />
             </button>
           </div>
-          <div className="overflow-y-auto p-6">{children}</div>
+          <div className={centered ? "min-h-0 overflow-y-auto p-4 sm:p-6" : "overflow-y-auto p-6"}>
+            {children}
+          </div>
         </div>
       </div>
     </>

@@ -3,11 +3,12 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { KeyRound, LogIn, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, KeyRound, LogIn, ShieldCheck } from "lucide-react";
 import LoadingButton from "@/components/LoadingButton";
 import PasswordInput from "@/components/PasswordInput";
 import Skeleton from "@/components/Skeleton";
 import { Field, FilterTabs } from "@/components/ui";
+import TrafficIllustration from "@/components/login/TrafficIllustration";
 import { ApiError } from "@/lib/api";
 import { toast, useAuthStore, useCompteNonActifStore, type ContactMairie } from "@/stores";
 import type { StatutUser } from "@/types";
@@ -50,10 +51,14 @@ function LoginFormContent() {
         router.replace(destinationApresConnexion("/chauffeur/espace"));
         return;
       }
+      if (role) {
+        toast.success("Connexion réussie");
+        router.replace(destinationApresConnexion("/admin/espaces"));
+        return;
+      }
+
       useAuthStore.getState().logout();
-      throw new Error(
-        "Cet espace est réservé aux propriétaires et chauffeurs. Les agents municipaux utilisent /admin.",
-      );
+      throw new Error("Le rôle associé à ce compte est introuvable.");
     } catch (err) {
       if (err instanceof ApiError && err.donnees?.code === "COMPTE_NON_ACTIF") {
         useCompteNonActifStore.getState().definir({
@@ -90,25 +95,36 @@ function LoginFormContent() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-10">
-      <div className="card w-full p-6 sm:p-8">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-4 lg:max-w-6xl lg:px-8 lg:py-10">
+      <div className="grid gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-16">
+        <section className="flex flex-col justify-center">
+          <Link
+            href="/"
+            className="mb-6 hidden w-fit items-center gap-2 text-sm font-semibold text-primary hover:underline lg:inline-flex"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Retour à l’accueil
+          </Link>
+          <div className="p-4 sm:p-8">
         <span className="flex size-12 items-center justify-center rounded-md bg-primary/10 text-primary">
-          {mode === "agent" ? <ShieldCheck className="size-6" /> : <LogIn className="size-6" />}
+          {mode === "agent" ? <ShieldCheck className="size-6 lg:hidden" /> : <LogIn className="size-6" />}
+          {mode === "agent" && <LogIn className="hidden size-6 lg:block" />}
         </span>
-        <h1 className="page-title mt-4">Connexion au portail</h1>
-        <p className="mt-1 text-sm text-text-muted">
-          Choisissez votre profil pour accéder au portail public.
+        <h1 className="page-title mt-4 text-center">Connexion au portail</h1>
+        <p className="mt-1 text-center text-sm text-text-muted">
+          Accédez à votre espace sécurisé.
         </p>
 
-        <div className="mt-5">
+        <div className="mt-5 lg:hidden">
           <FilterTabs
             value={mode}
             onChange={(next) => {
               setMode(next);
               setError(undefined);
             }}
+            className="flex-col items-stretch [&>button]:w-full [&>button]:justify-center"
             tabs={[
-              { key: "particulier", label: "Propriétaire / Chauffeur", tone: "primary" },
+              { key: "particulier", label: "E-mail et mot de passe", tone: "primary" },
               { key: "agent", label: "Agent de contrôle", tone: "success" },
             ]}
           />
@@ -116,38 +132,44 @@ function LoginFormContent() {
 
         {error && <p className="alert-error mt-5">{error}</p>}
 
-        {mode === "particulier" ? (
-          <form onSubmit={submitParticulier} className="mt-6 space-y-4">
-            <Field label="Email">
-              <input
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                placeholder="nom@exemple.mg"
-                className="input-field"
-              />
-            </Field>
-            <Field label="Mot de passe">
-              <PasswordInput
-                name="password"
-                required
-                autoComplete="current-password"
-                className="input-field"
-              />
-            </Field>
-            <LoadingButton type="submit" loading={loading} className="btn-primary w-full">
-              Se connecter
-            </LoadingButton>
-            <p className="pt-2 text-center text-xs text-text-muted">
-              Nouveau propriétaire ?{" "}
+        <form
+          onSubmit={submitParticulier}
+          className={`mt-6 space-y-4 ${mode === "agent" ? "hidden lg:block" : ""}`}
+        >
+          <Field label="Email">
+            <input
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="nom@exemple.mg"
+              className="input-field"
+            />
+          </Field>
+          <Field label="Mot de passe">
+            <PasswordInput
+              name="password"
+              required
+              autoComplete="current-password"
+              className="input-field"
+            />
+          </Field>
+          <LoadingButton type="submit" loading={loading} className="btn-primary w-full">
+            Se connecter
+          </LoadingButton>
+          <div className="space-y-2 pt-2 text-center text-xs text-text-muted">
+            <p>
+              Propriétaire : créez votre compte{" "}
               <Link href="/proprietaire/inscription" className="font-semibold text-primary hover:underline">
-                Créer un compte
-              </Link>
+                ici
+              </Link>.
             </p>
-          </form>
-        ) : (
-          <form onSubmit={submitAgent} className="mt-6 space-y-4">
+            <p>Chauffeur : demandez votre accès à la mairie.</p>
+          </div>
+        </form>
+
+        {mode === "agent" && (
+          <form onSubmit={submitAgent} className="mt-6 space-y-4 lg:hidden">
             <Field label="Code d'accès de l'unité *">
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" />
@@ -171,13 +193,21 @@ function LoginFormContent() {
           </form>
         )}
 
-        <div className="mt-6 border-t border-border pt-4 text-center text-xs text-text-muted">
-          <UserRound className="mr-1 inline size-3.5" />
-          Administration municipale ?{" "}
-          <Link href="/admin" className="font-semibold text-primary hover:underline">
-            Accès /admin
-          </Link>
-        </div>
+          </div>
+        </section>
+
+        <aside
+          aria-labelledby="login-aside-title"
+          className="hidden flex-col items-center justify-center bg-background px-8 py-12 lg:flex"
+        >
+          <TrafficIllustration />
+          <h2 id="login-aside-title" className="mt-6 text-center text-lg font-semibold text-primary">
+            Circulation sûre et contrôlée
+          </h2>
+          <p className="mt-1 max-w-xs text-center text-sm text-text-muted">
+            Propriétaires, véhicules, chauffeurs et contrôles réunis sur une seule plateforme.
+            </p>
+        </aside>
       </div>
     </div>
   );
@@ -187,8 +217,8 @@ export default function LoginClient() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-10">
-          <div className="card w-full space-y-4 p-8">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-4 lg:items-center lg:py-10">
+          <div className="card mobile-flat space-y-4 p-4 sm:p-8">
             <Skeleton className="h-10 w-48" />
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />

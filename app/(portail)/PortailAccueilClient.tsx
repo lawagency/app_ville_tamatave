@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, QrCode, Search, ShieldCheck, Smartphone } from "lucide-react";
+import { CheckCircle2, QrCode, Search, ShieldCheck } from "lucide-react";
 import TrafficIllustration from "@/components/login/TrafficIllustration";
 import QrScannerModal from "@/components/portail/QrScannerModal";
 
@@ -68,7 +67,7 @@ export default function PortailAccueilClient() {
             </button>
           </form>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="mt-5 hidden items-center gap-3 lg:flex">
             <button
               type="button"
               onClick={() => setScannerOuvert(true)}
@@ -77,10 +76,6 @@ export default function PortailAccueilClient() {
               <QrCode className="size-5" />
               Scanner un QR Code
             </button>
-            <Link href="/login" className="btn-ghost inline-flex items-center gap-2">
-              <Smartphone className="size-4" />
-              Espace connexion
-            </Link>
           </div>
         </div>
 
@@ -90,7 +85,7 @@ export default function PortailAccueilClient() {
       </section>
 
       <section className="border-t border-border bg-surface py-12">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mx-auto max-w-6xl px-6">
           <h2 className="text-xl font-bold text-primary">Vérifier la légalité d'un véhicule</h2>
           <p className="mt-1 text-sm text-text-muted">
             Un outil public et transparent pour les usagers, propriétaires, chauffeurs et unités de

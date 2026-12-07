@@ -120,11 +120,18 @@
    * déroulants de la barre du haut, hors de <main>, gardent leur aspect.
    */
   @media (max-width: 639.98px) {
-    main .card:not([role="dialog"], [role="dialog"] .card),
+    main .card:not([role="dialog"], [role="dialog"] .card, .mobile-flat),
     main .tuile-mobile {
       margin-inline: -1.5rem;
       border-radius: 0;
       border-inline-width: 0;
+      box-shadow: none;
+    }
+
+    main .mobile-flat {
+      margin-inline: 0;
+      border: 0;
+      background-color: transparent;
       box-shadow: none;
     }
   }

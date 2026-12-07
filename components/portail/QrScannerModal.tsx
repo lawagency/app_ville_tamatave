@@ -122,7 +122,7 @@ export default function QrScannerModal({ open, onClose }: Props) {
   }
 
   return (
-    <Modal open={open} title="Scanner un QR Code" onClose={onClose}>
+    <Modal open={open} title="Scanner un QR Code" onClose={onClose} centered>
       <div className="space-y-5">
         <div className="overflow-hidden rounded-md border border-border bg-background">
           <video
@@ -144,7 +144,7 @@ export default function QrScannerModal({ open, onClose }: Props) {
         <form onSubmit={soumettreManuel} className="space-y-3 border-t border-border pt-4">
           <Field label="Ou saisir / coller le code QR">
             <div className="flex gap-2">
-              <div className="relative flex-1">
+              <div className="relative min-w-0 flex-1">
                 <QrCode className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" />
                 <input
                   value={manuel}

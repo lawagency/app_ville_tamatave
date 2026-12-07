@@ -149,8 +149,8 @@ function RechercheContent() {
 
   return (
     <>
-      <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
-        <div className="card">
+      <div className="mx-auto w-full max-w-4xl px-6 py-0 sm:py-8">
+        <div className="card mobile-flat">
           <h1 className="page-title">Recherche manuelle</h1>
           <p className="mt-1 text-sm text-text-muted">
             Recherchez un véhicule, un chauffeur ou un propriétaire par immatriculation, nom ou
@@ -179,7 +179,7 @@ function RechercheContent() {
         {loading && (
           <div className="mt-6 space-y-3">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="card">
+              <div key={i} className="card mobile-flat">
                 <Skeleton className="h-5 w-64" />
                 <Skeleton className="mt-2 h-4 w-40" />
               </div>
@@ -188,7 +188,7 @@ function RechercheContent() {
         )}
 
         {!loading && !error && qParam.trim() && results.length === 0 && (
-          <div className="card mt-6 text-center text-sm text-text-muted">
+          <div className="card mobile-flat mt-6 text-center text-sm text-text-muted">
             Aucun résultat pour « {qParam} ».
           </div>
         )}
@@ -208,7 +208,7 @@ function RechercheContent() {
                 : undefined;
 
               return (
-                <article key={`${item.type}-${item.id}`} className="card space-y-3">
+                <article key={`${item.type}-${item.id}`} className="card mobile-flat space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
@@ -273,8 +273,8 @@ export default function RechercheClient() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
-          <div className="card space-y-4">
+        <div className="mx-auto w-full max-w-4xl px-6 py-0 sm:py-8">
+          <div className="card mobile-flat space-y-4">
             <Skeleton className="h-8 w-56" />
             <Skeleton className="h-11 w-full" />
           </div>

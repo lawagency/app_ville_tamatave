@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Edit, Trash2, X, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, Edit, Trash2, X } from "lucide-react";
 import { DataTable, PageHeader, Field } from "@/components/ui";
 import LoadingButton from "@/components/LoadingButton";
 import Skeleton from "@/components/Skeleton";

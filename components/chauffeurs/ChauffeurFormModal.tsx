@@ -19,7 +19,7 @@ import PasswordInput from "@/components/PasswordInput";
 import PhotoInput from "@/components/PhotoInput";
 import { Field } from "@/components/ui";
 import { api, fichierUrl } from "@/lib/api";
-import { chauffeursRoutes, parametresIndentifiantsRoutes, typesChauffeursRoutes } from "@/lib/apiRoutes";
+import { chauffeursRoutes, parametresIndentifiantsRoutes } from "@/lib/apiRoutes";
 import { peutVoir } from "@/lib/espaces";
 import { useAction } from "@/lib/useAction";
 import type { Chauffeur, TypeChauffeurPropose } from "@/types";

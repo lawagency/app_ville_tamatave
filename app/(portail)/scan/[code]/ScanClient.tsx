@@ -264,7 +264,7 @@ function ScanClient({ params }: { params: Promise<{ code: string }> }) {
   );
 
   return (
-    <div className="mx-auto w-full max-w-lg px-4 py-6">
+    <div className="mx-auto w-full max-w-lg px-6 py-4 sm:py-6">
       {(!online || depuisCache) && (
         <p className="alert-info mb-4 flex items-center gap-2">
           <WifiOff className="size-4 shrink-0" />

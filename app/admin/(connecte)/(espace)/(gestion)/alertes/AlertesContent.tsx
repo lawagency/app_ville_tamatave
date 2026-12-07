@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft, Filter, AlertCircle, CheckCircle, X, ShieldAlert } from "lucide-react";
+import { ChevronLeft, Filter, AlertCircle, CheckCircle, X } from "lucide-react";
 import Link from "next/link";
 import { DataTable, CellTitle, PageHeader } from "@/components/ui";
 import Skeleton from "@/components/Skeleton";
-import { Alerte, GRAVITES_ALERTE, STATUTS_ALERTE, TYPES_ALERTE } from "@/types";
+import { GRAVITES_ALERTE, STATUTS_ALERTE, TYPES_ALERTE } from "@/types";
 import { useAlertesStore } from "@/stores";
 import { api } from "@/lib/api";
 import { alertesRoutes } from "@/lib/apiRoutes";

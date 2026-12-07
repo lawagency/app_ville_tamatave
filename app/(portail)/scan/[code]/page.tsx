@@ -12,7 +12,7 @@ export default function ScanQrCodePage({ params }: { params: Promise<{ code: str
   return (
     <Suspense
       fallback={
-        <div className="mx-auto w-full max-w-lg px-4 py-6">
+        <div className="mx-auto w-full max-w-lg px-6 py-4 sm:py-6">
           <div className="card space-y-4">
             <Skeleton className="h-14 w-full" />
             <Skeleton className="h-24 w-full" />

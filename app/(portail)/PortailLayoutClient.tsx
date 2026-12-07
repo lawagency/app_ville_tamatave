@@ -4,13 +4,18 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, RefreshCw, Shield, WifiOff } from "lucide-react";
-import PortailHeader from "@/components/proprietaire/PortailHeader";
+import PublicHeader from "@/components/portail/PublicHeader";
+import PortailFooter from "@/components/portail/PortailFooter";
+import Toaster from "@/components/Toaster";
 import { useAuthStore, useOfflineStore } from "@/stores";
 
 function espaceParDefaut(role?: string | null) {
   if (role === "proprietaire") return { href: "/proprietaire/espace", label: "Mon espace" };
   if (role === "chauffeur") return { href: "/chauffeur/espace", label: "Mon espace" };
-  if (role && role !== "agent_police") return { href: "/admin/espaces", label: "Espace admin" };
+  if (role === "agent_police" || role === "agent_controle_municipal") {
+    return { href: "/admin/espaces", label: "Profil Agent" };
+  }
+  if (role) return { href: "/admin/espaces", label: "Espace admin" };
   return null;
 }
 
@@ -24,6 +29,7 @@ export default function PortailLayoutClient({ children }: { children: React.Reac
   const online = useOfflineStore((s) => s.online);
   const pendingCount = useOfflineStore((s) => s.pendingCount);
   const syncing = useOfflineStore((s) => s.syncing);
+  const isLoginPage = pathname === "/login";
 
   useEffect(() => {
     useAuthStore.persist.rehydrate();
@@ -62,28 +68,38 @@ export default function PortailLayoutClient({ children }: { children: React.Reac
   const espace = espaceParDefaut(user?.role);
 
   return (
-    <div className="flex min-h-screen flex-1 flex-col bg-background">
-      <PortailHeader
-        homeHref="/"
-        subtitle="Portail des Transports Urbains"
-        nav={
-          <>
+    <div className="flex min-h-screen flex-1 flex-col overflow-x-clip bg-background">
+      {!isLoginPage && (
+        <div className="hidden lg:block">
+          <PublicHeader
+          homeHref="/"
+          subtitle="Portail des Transports Urbains"
+          nav={
+            <>
             <Link
               href="/"
-              className={`nav-link py-1.5 text-sm ${pathname === "/" ? "nav-link-active" : ""}`}
+              className={`inline-flex items-center border-b-2 px-1 py-2 text-sm font-semibold uppercase tracking-wide transition-colors hover:text-primary ${
+                pathname === "/"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-text-main"
+              }`}
             >
               Accueil
             </Link>
             <Link
               href="/recherche"
-              className={`nav-link py-1.5 text-sm ${pathname.startsWith("/recherche") ? "nav-link-active" : ""}`}
+              className={`inline-flex items-center border-b-2 px-1 py-2 text-sm font-semibold uppercase tracking-wide transition-colors hover:text-primary ${
+                pathname.startsWith("/recherche")
+                  ? "border-primary text-primary"
+                  : "border-transparent text-text-main"
+              }`}
             >
               Recherche
             </Link>
-          </>
-        }
-        actions={
-          <div className="flex items-center gap-2">
+            </>
+          }
+          actions={
+            <div className="flex items-center gap-2">
             {!online && (
               <span className="badge badge-warning inline-flex items-center gap-1">
                 <WifiOff className="size-3.5" />
@@ -114,7 +130,7 @@ export default function PortailLayoutClient({ children }: { children: React.Reac
                     </span>
                   )}
                   {espace && (
-                    <Link href={espace.href} className="btn-primary px-3 py-1.5 text-xs sm:text-sm">
+                    <Link href={espace.href} className="btn-primary px-6 py-2 text-sm">
                       {espace.label}
                     </Link>
                   )}
@@ -129,15 +145,29 @@ export default function PortailLayoutClient({ children }: { children: React.Reac
                   </button>
                 </div>
               ) : (
-                <Link href="/login" className="btn-primary px-3 py-1.5 text-xs sm:text-sm">
+                <Link href="/login" className="btn-primary px-6 py-2 text-sm">
                   Connexion
                 </Link>
               ))}
-          </div>
-        }
-      />
+            </div>
+          }
+          />
+        </div>
+      )}
 
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main
+        className={`flex flex-1 flex-col ${
+          isLoginPage ? "min-h-screen pb-20 lg:pb-0" : "pb-20 lg:pb-0"
+        }`}
+      >
+        {children}
+      </main>
+      {!isLoginPage && (
+        <div className="hidden lg:block">
+          <PortailFooter />
+        </div>
+      )}
+      <Toaster />
     </div>
   );
 }
