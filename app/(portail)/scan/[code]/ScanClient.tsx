@@ -68,6 +68,7 @@ function ScanClient({ params }: { params: Promise<{ code: string }> }) {
   const [loading, setLoading] = useState(true);
   const [scanData, setScanData] = useState<QrCodeScanResult | null>(null);
   const [erreurTexte, setErreurTexte] = useState<string | null>(null);
+  const [erreurVerification, setErreurVerification] = useState(false);
   const [depuisCache, setDepuisCache] = useState(false);
 
   useEffect(() => {
@@ -77,6 +78,7 @@ function ScanClient({ params }: { params: Promise<{ code: string }> }) {
     async function charger() {
       setLoading(true);
       setErreurTexte(null);
+      setErreurVerification(false);
       setDepuisCache(false);
 
       // Si hors-ligne d'emblée : lecture directe depuis IndexedDB
@@ -102,6 +104,12 @@ function ScanClient({ params }: { params: Promise<{ code: string }> }) {
         if (annule) return;
 
         if (!res.ok || !data) {
+          if (res.status >= 500) {
+            setScanData(null);
+            setErreurVerification(true);
+            setErreurTexte("Le service de vérification est momentanément indisponible. Réessayez plus tard.");
+            return;
+          }
           const msg = Array.isArray(data?.message)
             ? data.message.join(", ")
             : (data?.message ?? `QR code invalide ou introuvable (${res.status})`);
@@ -137,6 +145,7 @@ function ScanClient({ params }: { params: Promise<{ code: string }> }) {
           setDepuisCache(true);
         } else {
           setScanData(null);
+          setErreurVerification(true);
           setErreurTexte("Impossible de joindre le serveur de vérification.");
         }
       } finally {
@@ -277,7 +286,9 @@ function ScanClient({ params }: { params: Promise<{ code: string }> }) {
           <div className="flex items-center gap-3 bg-danger px-5 py-4 text-white">
             <ShieldAlert className="size-7 shrink-0" />
             <div>
-              <h1 className="text-lg font-bold tracking-wide">QR CODE INVALIDE</h1>
+              <h1 className="text-lg font-bold tracking-wide">
+                {erreurVerification ? "VÉRIFICATION INDISPONIBLE" : "QR CODE INVALIDE"}
+              </h1>
               <p className="text-xs opacity-90">Code {code}</p>
             </div>
           </div>
@@ -289,7 +300,6 @@ function ScanClient({ params }: { params: Promise<{ code: string }> }) {
                 {formatDate(scanData.date_revocation ?? scanData.qr_code?.date_revocation)}
               </p>
             )}
-            <div className="border-t border-border pt-4">{blocControle}</div>
           </div>
         </section>
       ) : (

@@ -63,9 +63,9 @@ export default function ControleRapideForm({
     const payload = {
       type_controle: typeControle,
       resultat,
-      ...(vehiculeId ? { vehicule_id: vehiculeId } : {}),
-      ...(chauffeurId ? { chauffeur_id: chauffeurId } : {}),
-      ...(proprietaireId ? { proprietaire_id: proprietaireId } : {}),
+      ...(vehiculeId ? { vehicule_id: Number(vehiculeId) } : {}),
+      ...(chauffeurId ? { chauffeur_id: Number(chauffeurId) } : {}),
+      ...(proprietaireId ? { proprietaire_id: Number(proprietaireId) } : {}),
       observations:
         observations.trim() || (referenceCode ? `Contrôle QR (${referenceCode})` : undefined),
       ...(anomalies.length > 0 ? { anomalies } : {}),

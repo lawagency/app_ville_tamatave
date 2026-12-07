@@ -1,4 +1,5 @@
 import { fichierUrl } from "@/lib/api";
+import { qrCodesRoutes } from "@/lib/apiRoutes";
 import { useAuthStore } from "@/stores";
 import {
   CIBLES_QR_CODE,
@@ -9,7 +10,13 @@ import {
   type Vehicule,
 } from "@/types";
 
-export function imageUrlDuQrCode(qr: Pick<QrCode, "chemin_image" | "image_chemin" | "qr_image_chemin" | "fichier_chemin" | "image_url">) {
+export function imageUrlDuQrCode(
+  qr: Pick<
+    QrCode,
+    "id" | "chemin_image" | "image_chemin" | "qr_image_chemin" | "fichier_chemin" | "image_url"
+  >,
+) {
+  if (qr.id) return `${process.env.NEXT_PUBLIC_API_URL}${qrCodesRoutes.image(qr.id)}`;
   if (qr.image_url) {
     if (/^(https?:|data:|blob:)/.test(qr.image_url)) return qr.image_url;
     return fichierUrl(qr.image_url);

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { X, ShieldCheck } from "lucide-react";
 import ControleRapideForm from "./ControleRapideForm";
+import { peutFaire } from "@/lib/espaces";
 import { useAuthStore } from "@/stores";
 import type { Controle } from "@/types";
 
@@ -25,7 +25,6 @@ export default function ControleModal({
   proprietaireId,
   referenceCode,
 }: Props) {
-  const [pending, setPending] = useState(false);
   const user = useAuthStore((s) => s.user);
   const token = useAuthStore((s) => s.token);
 
@@ -38,8 +37,17 @@ export default function ControleModal({
       token &&
       user.role !== "proprietaire" &&
       user.role !== "chauffeur" &&
-      (user.role === "agent_police" || user.role === "super_admin")
+      (peutFaire(user, "controles", "creer") ||
+        user.role === "agent_police" ||
+        user.role === "super_admin")
   );
+
+  const paramsRetour = new URLSearchParams({ controle: "1", type: typeControle });
+  if (referenceCode) paramsRetour.set("q", referenceCode);
+  if (vehiculeId) paramsRetour.set("cible_id", String(vehiculeId));
+  if (chauffeurId) paramsRetour.set("cible_id", String(chauffeurId));
+  if (proprietaireId) paramsRetour.set("cible_id", String(proprietaireId));
+  const retourRecherche = `/recherche?${paramsRetour.toString()}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fade-in">
@@ -86,17 +94,8 @@ export default function ControleModal({
               </p>
               <div className="space-y-3">
                 <a
-                  href={`/login?mode=agent&next=${encodeURIComponent(
-                    `/recherche?controle=1&type=${typeControle}${
-                      vehiculeId
-                        ? `&vehicule_id=${vehiculeId}`
-                        : chauffeurId
-                        ? `&chauffeur_id=${chauffeurId}`
-                        : `&proprietaire_id=${proprietaireId}`
-                    }${referenceCode ? `&ref=${referenceCode}` : ""}`
-                  )}`}
+                  href={`/login?mode=agent&next=${encodeURIComponent(retourRecherche)}`}
                   className="btn-primary w-full inline-flex items-center justify-center gap-2"
-                  onClick={() => onClose()}
                 >
                   Se connecter en tant qu&apos;agent
                 </a>

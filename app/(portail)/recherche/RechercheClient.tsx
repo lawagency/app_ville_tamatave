@@ -57,8 +57,12 @@ function RechercheContent() {
   const user = useAuthStore((s) => s.user);
   const token = useAuthStore((s) => s.token);
   const hydrated = useAuthStore((s) => s.hydrated);
+  const demandeControle = searchParams.get("controle") === "1";
+  const typeCibleRetour = searchParams.get("type");
+  const idCibleRetour = Number(searchParams.get("cible_id"));
 
-  const [saisie, setSaisie] = useState(qParam);
+  const [saisieEtat, setSaisieEtat] = useState({ recherche: qParam, valeur: qParam });
+  const saisie = saisieEtat.recherche === qParam ? saisieEtat.valeur : qParam;
   const [results, setResults] = useState<ResultatRecherche[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,11 +72,8 @@ function RechercheContent() {
   }>({ item: null, open: false });
 
   useEffect(() => {
-    setSaisie(qParam);
     const q = qParam.trim();
     if (!q) {
-      setResults([]);
-      setError(null);
       return;
     }
 
@@ -119,6 +120,9 @@ function RechercheContent() {
 
   function fermerControle() {
     setControleModal({ item: null, open: false });
+    if (demandeControle) {
+      router.replace(`/recherche?q=${encodeURIComponent(qParam)}`, { scroll: false });
+    }
   }
 
   const estAgent = Boolean(
@@ -127,6 +131,21 @@ function RechercheContent() {
       user &&
       (peutFaire(user, "controles", "creer") || user.role === "agent_police"),
   );
+
+  const retourControle =
+    demandeControle &&
+    estAgent &&
+    !loading &&
+    !error &&
+    Number.isInteger(idCibleRetour) &&
+    idCibleRetour > 0
+      ? results.find(
+          (resultat) =>
+            resultat.type === typeCibleRetour && Number(resultat.id) === idCibleRetour,
+        ) ?? null
+      : null;
+  const itemControle = controleModal.item ?? retourControle;
+  const controleOuvert = controleModal.open || retourControle !== null;
 
   return (
     <>
@@ -144,7 +163,7 @@ function RechercheContent() {
               <input
                 type="search"
                 value={saisie}
-                onChange={(e) => setSaisie(e.target.value)}
+                onChange={(e) => setSaisieEtat({ recherche: qParam, valeur: e.target.value })}
                 placeholder="Immatriculation, matricule (VEH-0005), nom…"
                 className="input-field pl-9"
               />
@@ -238,12 +257,12 @@ function RechercheContent() {
 
       {/* Modal de contrôle - affichée au-dessus de tout */}
       <ControleModal
-        open={controleModal.open}
+        open={controleOuvert}
         onClose={fermerControle}
         typeControle="recherche_manuelle"
-        vehiculeId={controleModal.item?.type === "vehicule" ? controleModal.item.id : undefined}
-        chauffeurId={controleModal.item?.type === "chauffeur" ? controleModal.item.id : undefined}
-        proprietaireId={controleModal.item?.type === "proprietaire" ? controleModal.item.id : undefined}
+        vehiculeId={itemControle?.type === "vehicule" ? itemControle.id : undefined}
+        chauffeurId={itemControle?.type === "chauffeur" ? itemControle.id : undefined}
+        proprietaireId={itemControle?.type === "proprietaire" ? itemControle.id : undefined}
         referenceCode={qParam.trim() || undefined}
       />
     </>

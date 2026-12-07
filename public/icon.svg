@@ -1,5 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Ville de Toamasina</title>
   <rect width="512" height="512" rx="96" fill="#003b73"/>
   <rect x="48" y="48" width="416" height="416" rx="72" fill="none" stroke="#f4b400" stroke-width="14"/>
-  <text x="256" y="298" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="200" font-weight="bold" fill="#f4b400">VT</text>
+  <circle cx="256" cy="145" r="34" fill="#f4b400"/>
+  <path d="M170 230 256 174l86 56h-24l-16 142H210l-16-142h-24Z" fill="#f4b400"/>
+  <path d="M230 245h52v30h-52zm0 52h52v30h-52z" fill="#003b73"/>
+  <path d="M128 390c34-25 68-25 102 0s68 25 102 0 68-25 102 0" fill="none" stroke="#f4b400" stroke-linecap="round" stroke-width="18"/>
 </svg>
