@@ -1,7 +1,7 @@
 import { useAuthStore } from "@/stores/authStore";
 import { authRoutes } from "@/lib/apiRoutes";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
 
 type Method = "GET" | "POST" | "PATCH" | "DELETE";
 
@@ -18,6 +18,9 @@ export class ApiError extends Error {
 
 /** `body` en `FormData` : envoi multipart (fichiers), sinon JSON. */
 export async function api<T>(path: string, method: Method = "GET", body?: unknown): Promise<T> {
+  if (!API_URL) {
+    throw new Error("URL de l'API non configurée (NEXT_PUBLIC_API_URL).");
+  }
   const { token, logout } = useAuthStore.getState();
   const multipart = body instanceof FormData;
   const res = await fetch(`${API_URL}${path}`, {
@@ -30,7 +33,7 @@ export async function api<T>(path: string, method: Method = "GET", body?: unknow
     body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
   });
 
-  if (res.status === 401 && path !== authRoutes.login) logout();
+  if (res.status === 401 && path !== authRoutes.login && path !== authRoutes.agent) logout();
 
   const data = await res.json().catch(() => null);
   if (!res.ok) {

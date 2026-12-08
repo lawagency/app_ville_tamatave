@@ -1,9 +1,63 @@
 import { create } from "zustand";
 import { api } from "@/lib/api";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import { authRoutes } from "@/lib/apiRoutes";
 import { dataLoader } from "@/lib/dataLoader";
 import type { AgentLoginResponse, LoginResponse, SessionUser, UniteSession } from "@/types";
+
+const memoryStorage = new Map<string, string>();
+
+/**
+ * Stockage résilient : utilise localStorage, puis sessionStorage ou la mémoire
+ * si le navigateur mobile bloque le stockage persistant (mode privé, WebView…).
+ */
+const safeStorage: StateStorage = {
+  getItem: (name) => {
+    if (typeof window === "undefined") return null;
+    try {
+      const value = window.localStorage.getItem(name);
+      if (value !== null) return value;
+    } catch {
+      // localStorage bloqué
+    }
+    try {
+      const value = window.sessionStorage.getItem(name);
+      if (value !== null) return value;
+    } catch {
+      // sessionStorage bloqué
+    }
+    return memoryStorage.get(name) ?? null;
+  },
+  setItem: (name, value) => {
+    memoryStorage.set(name, value);
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(name, value);
+      return;
+    } catch {
+      // localStorage bloqué ou plein : repli sur sessionStorage
+    }
+    try {
+      window.sessionStorage.setItem(name, value);
+    } catch {
+      // Conservation en mémoire uniquement
+    }
+  },
+  removeItem: (name) => {
+    memoryStorage.delete(name);
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.removeItem(name);
+    } catch {
+      // ignoré
+    }
+    try {
+      window.sessionStorage.removeItem(name);
+    } catch {
+      // ignoré
+    }
+  },
+};
 
 type AuthState = {
   token: string | null;
@@ -58,6 +112,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "auth",
+      storage: createJSONStorage(() => safeStorage),
       partialize: ({ token, user, unite }) => ({ token, user, unite }),
       // Relue manuellement côté client pour éviter un écart d'hydratation avec le rendu serveur
       skipHydration: true,

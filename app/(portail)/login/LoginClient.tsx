@@ -76,7 +76,7 @@ function LoginFormContent() {
   async function submitAgent(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const codeAcces = String(form.get("code_acces") ?? "").trim();
+    const codeAcces = String(form.get("code_acces") ?? "").trim().toUpperCase();
     if (!codeAcces) {
       setError("Saisissez le code d'accès de votre unité.");
       return;
@@ -89,7 +89,22 @@ function LoginFormContent() {
       toast.success(unite ? `Connecté : ${unite.nom}` : "Session agent activée");
       router.replace(destinationApresConnexion("/"));
     } catch (err) {
-      setError((err as Error).message);
+      if (err instanceof ApiError) {
+        const rawMessage = err.donnees?.message;
+        const apiMessage = Array.isArray(rawMessage)
+          ? rawMessage.join(", ")
+          : typeof rawMessage === "string" && rawMessage.trim()
+            ? rawMessage
+            : undefined;
+        const fallbackParStatut: Record<number, string> = {
+          400: "Champ invalide.",
+          401: "Code d'accès invalide ou inactif.",
+          403: "Code d'accès expiré.",
+        };
+        setError(apiMessage ?? fallbackParStatut[err.status] ?? err.message);
+      } else {
+        setError((err as Error).message);
+      }
       setLoading(false);
     }
   }
@@ -165,6 +180,9 @@ function LoginFormContent() {
                   type="text"
                   required
                   autoComplete="off"
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
                   placeholder="Ex. PM-TAM-01"
                   className="input-field pl-9 uppercase"
                 />
