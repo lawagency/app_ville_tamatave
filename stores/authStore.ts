@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { api } from "@/lib/api";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import { authRoutes } from "@/lib/apiRoutes";
+import { clearCacheMotifs } from "@/lib/useMotifsAnomalies";
 import { dataLoader } from "@/lib/dataLoader";
 import type { AgentLoginResponse, LoginResponse, SessionUser, UniteSession } from "@/types";
 
@@ -107,6 +108,7 @@ export const useAuthStore = create<AuthState>()(
 
       logout: () => {
         dataLoader.clear();
+        clearCacheMotifs();
         set({ token: null, user: null, unite: null });
       },
     }),

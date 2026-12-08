@@ -1,6 +1,7 @@
 "use client";
 
 import { ClipboardCheck, Link2, MapPin, Plus, TriangleAlert, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { FormSection } from "@/components/FormModal";
 import { Field } from "@/components/ui";
 import { useMotifsAnomalies } from "@/lib/useMotifsAnomalies";
@@ -56,6 +57,37 @@ export default function ControleFormFields({
   function updateAnomalie(index: number, patch: Partial<Anomalie>) {
     onChangeAnomalies((list) => list.map((a, i) => (i === index ? { ...a, ...patch } : a)));
   }
+
+  /** Synchronisation : réinitialise motif_anomalie_id s'il n'existe plus dans la liste des motifs. */
+  useEffect(() => {
+    if (motifs.length === 0) return;
+    const motifIds = new Set(motifs.map((m) => Number(m.id)));
+    onChangeAnomalies((list) =>
+      list.map((a) => {
+        if (a.motif_anomalie_id !== null && !motifIds.has(Number(a.motif_anomalie_id))) {
+          return { ...a, motif_anomalie_id: null };
+        }
+        return a;
+      })
+    );
+  }, [motifs, onChangeAnomalies]);
+
+  /** Validation : suit les indices d'anomalies avec motif "Autre" et description vide. */
+  const [anomaliesInvalides, setAnomaliesInvalides] = useState<Set<number>>(new Set());
+
+  useEffect(() => {
+    const invalides = new Set<number>();
+    anomalies.forEach((a, i) => {
+      const selection =
+        a.motif_anomalie_id && motifs.some((m) => Number(m.id) === Number(a.motif_anomalie_id))
+          ? String(a.motif_anomalie_id)
+          : "autre";
+      if (selection === "autre" && !a.description?.trim()) {
+        invalides.add(i);
+      }
+    });
+    setAnomaliesInvalides(invalides);
+  }, [anomalies, motifs]);
 
   return (
     <>
@@ -222,7 +254,8 @@ export default function ControleFormFields({
                     value={a.description ?? ""}
                     onChange={(e) => updateAnomalie(i, { description: e.target.value })}
                     placeholder="Ex. : Assurance expirée, défaut de pièce…"
-                    className="input-field"
+                    className={`input-field ${anomaliesInvalides.has(i) ? "border-danger" : ""}`}
+                    aria-invalid={anomaliesInvalides.has(i) ? "true" : undefined}
                   />
                 </Field>
               )}
@@ -236,7 +269,7 @@ export default function ControleFormFields({
               ...list,
               {
                 ...NOUVELLE_ANOMALIE,
-                motif_anomalie_id: motifs.length > 0 ? motifs[0].id : null,
+                motif_anomalie_id: null,
               },
             ])
           }

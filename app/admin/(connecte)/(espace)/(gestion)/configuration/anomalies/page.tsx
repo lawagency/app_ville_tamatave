@@ -170,6 +170,12 @@ export default function MotifsAnomaliesPage() {
                 {v.nom}
               </option>
             ))}
+            {editing?.type_vehicule_id &&
+              !vehiculesProposes.some((v) => Number(v.id) === Number(editing.type_vehicule_id)) && (
+              <option value={editing.type_vehicule_id}>
+                #{editing.type_vehicule_id}
+              </option>
+            )}
           </select>
         </Field>
         <label className="flex items-center gap-2 text-sm">

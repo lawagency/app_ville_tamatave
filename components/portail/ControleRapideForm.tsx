@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ClipboardCheck, WifiOff } from "lucide-react";
 import LoadingButton from "@/components/LoadingButton";
 import { Field } from "@/components/ui";
@@ -47,14 +47,17 @@ export default function ControleRapideForm({
   const [descriptionAnomalie, setDescriptionAnomalie] = useState("");
   const [pending, setPending] = useState(false);
 
+  /** Synchronisation : si le motif sélectionné n'existe plus dans la liste, bascule sur "Autre". */
+  useEffect(() => {
+    if (motifSelection !== "autre" && !motifs.some((m) => String(m.id) === motifSelection)) {
+      setMotifSelection("autre");
+    }
+  }, [motifs, motifSelection]);
+
   const selectionEffective =
-    motifSelection === "autre"
+    motifSelection === "autre" || !motifs.some((m) => String(m.id) === motifSelection)
       ? "autre"
-      : motifs.some((m) => String(m.id) === motifSelection)
-        ? motifSelection
-        : motifs.length > 0
-          ? String(motifs[0].id)
-          : "autre";
+      : motifSelection;
   const estAutre = selectionEffective === "autre";
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {

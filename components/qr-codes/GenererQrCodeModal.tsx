@@ -5,8 +5,8 @@ import { QrCode } from "lucide-react";
 import DatePicker from "@/components/DatePicker";
 import FormModal, { FormSection } from "@/components/FormModal";
 import { Field } from "@/components/ui";
+import { ApiError, formatDate } from "@/lib/api";
 import { peutVoir } from "@/lib/espaces";
-import { useAction } from "@/lib/useAction";
 import {
   toast,
   useAuthStore,
@@ -36,7 +36,7 @@ export default function GenererQrCodeModal({ open, onClose }: Props) {
   const [cibleType, setCibleType] = useState<CibleQrCode>("vehicule");
   const [cibleId, setCibleId] = useState("");
   const [dateExpiration, setDateExpiration] = useState("");
-  const enregistrement = useAction();
+  const [enregistrement, setEnregistrement] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -81,13 +81,27 @@ export default function GenererQrCodeModal({ open, onClose }: Props) {
       body.date_expiration = `${dateExpiration.trim()}T23:59:59.000Z`;
     }
 
-    const ok = await enregistrement.run(
-      () => qrCodes.create(body),
-      "QR code généré avec succès",
-    );
-    if (ok) fermer();
+    setEnregistrement(true);
+    try {
+      await qrCodes.create(body);
+      toast.success("QR code généré avec succès");
+      fermer();
+    } catch (e) {
+      const err = e as ApiError;
+      if (err.status === 409) {
+        const donnees = err.donnees ?? {};
+        const dateExp = donnees.date_expiration as string | undefined;
+        const msg = dateExp
+          ? `Ce véhicule possède déjà un QR code actif (expirant le ${formatDate(dateExp)}). Vous devez le révoquer pour en créer un nouveau.`
+          : "Ce véhicule possède déjà un QR code actif. Vous devez le révoquer pour en créer un nouveau.";
+        toast.error(msg);
+      } else {
+        toast.error(err.message ?? "Erreur lors de la génération du QR code.");
+      }
+    } finally {
+      setEnregistrement(false);
+    }
   }
-
   const peutLister =
     (cibleType === "vehicule" && voitVehicules) ||
     (cibleType === "chauffeur" && voitChauffeurs) ||
@@ -107,7 +121,7 @@ export default function GenererQrCodeModal({ open, onClose }: Props) {
       onClose={fermer}
       onSubmit={onSubmit}
       submitLabel="Générer"
-      pending={enregistrement.pending}
+      pending={enregistrement}
       formKey={open ? "ouvert" : "ferme"}
     >
       <FormSection title="Cible du QR code" icon={QrCode} columns={1}>

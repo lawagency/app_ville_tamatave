@@ -74,3 +74,18 @@ export function serialiserAnomalies(anomalies: Anomalie[]): Anomalie[] {
     };
   });
 }
+
+/** Vide le cache localStorage des motifs d'anomalies (appelé au logout). */
+export function clearCacheMotifs() {
+  if (typeof window === "undefined") return;
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (key && key.startsWith(CACHE_PREFIX)) keys.push(key);
+    }
+    keys.forEach((k) => window.localStorage.removeItem(k));
+  } catch {
+    // Stockage bloqué : ignoré
+  }
+}
