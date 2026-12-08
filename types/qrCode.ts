@@ -92,6 +92,8 @@ export type ScanEntityInfo = {
   autorisation_circulation?: string | null;
   proprietaire_id?: number | null;
   chauffeur_id?: number | null;
+  type_vehicule_id?: number | null;
+  type_id?: number | null;
   proprietaire?: Pick<ScanEntityInfo, "id" | "identifiant" | "nom" | "prenom"> | null;
   chauffeur?: Pick<ScanEntityInfo, "id" | "identifiant" | "nom" | "prenom"> | null;
 };
@@ -106,6 +108,7 @@ export type QrCodeScanResult = {
   cible_type?: CibleQrCode;
   cible_id?: number;
   vehicule_id?: number | null;
+  type_vehicule_id?: number | null;
   chauffeur_id?: number | null;
   proprietaire_id?: number | null;
   date_expiration?: string | null;

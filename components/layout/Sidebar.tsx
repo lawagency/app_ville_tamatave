@@ -22,7 +22,9 @@ export default function Sidebar() {
         href={href}
         title={collapsed ? label : undefined}
         className={`nav-link ${collapsed ? "justify-center" : ""} ${
-          pathname.startsWith(href) ? "nav-link-active" : ""
+          (href === "/admin/configuration" ? pathname === href : pathname.startsWith(href))
+            ? "nav-link-active"
+            : ""
         }`}
       >
         <Icon className="size-5 shrink-0" strokeWidth={1.8} />

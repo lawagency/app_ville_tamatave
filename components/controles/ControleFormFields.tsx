@@ -3,10 +3,10 @@
 import { ClipboardCheck, Link2, MapPin, Plus, TriangleAlert, X } from "lucide-react";
 import { FormSection } from "@/components/FormModal";
 import { Field } from "@/components/ui";
+import { useMotifsAnomalies } from "@/lib/useMotifsAnomalies";
 import {
   GRAVITES,
   RESULTATS_CONTROLE,
-  TYPES_ANOMALIE,
   TYPES_CONTROLE,
   type Anomalie,
   type Controle,
@@ -14,7 +14,7 @@ import {
 } from "@/types";
 
 export const NOUVELLE_ANOMALIE: Anomalie = {
-  type_anomalie: "document_manquant",
+  motif_anomalie_id: null,
   gravite: "normale",
   description: "",
 };
@@ -51,6 +51,8 @@ export default function ControleFormFields({
   onChangeAnomalies,
   defaults,
 }: Props) {
+  const { motifs, loading: motifsLoading } = useMotifsAnomalies();
+
   function updateAnomalie(index: number, patch: Partial<Anomalie>) {
     onChangeAnomalies((list) => list.map((a, i) => (i === index ? { ...a, ...patch } : a)));
   }
@@ -155,66 +157,89 @@ export default function ControleFormFields({
       </FormSection>
 
       <FormSection title={`Anomalies (${anomalies.length})`} icon={TriangleAlert} columns={1}>
-        {anomalies.map((a, i) => (
-          <div key={i} className="space-y-3 rounded-md border border-border bg-background p-4">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold">Anomalie {i + 1}</p>
-              <button
-                type="button"
-                onClick={() => onChangeAnomalies((list) => list.filter((_, j) => j !== i))}
-                className="icon-btn hover:text-danger"
-                aria-label="Retirer l'anomalie"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Type">
-                <select
-                  value={a.type_anomalie}
-                  onChange={(e) =>
-                    updateAnomalie(i, {
-                      type_anomalie: e.target.value as Anomalie["type_anomalie"],
-                    })
-                  }
-                  className="input-field"
+        {anomalies.map((a, i) => {
+          const selection =
+            a.motif_anomalie_id && motifs.some((m) => Number(m.id) === Number(a.motif_anomalie_id))
+              ? String(a.motif_anomalie_id)
+              : "autre";
+          const estAutre = selection === "autre";
+
+          return (
+            <div key={i} className="space-y-3 rounded-md border border-border bg-background p-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold">Anomalie {i + 1}</p>
+                <button
+                  type="button"
+                  onClick={() => onChangeAnomalies((list) => list.filter((_, j) => j !== i))}
+                  className="icon-btn hover:text-danger"
+                  aria-label="Retirer l'anomalie"
                 >
-                  {Object.entries(TYPES_ANOMALIE).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Gravité">
-                <select
-                  value={a.gravite}
-                  onChange={(e) =>
-                    updateAnomalie(i, { gravite: e.target.value as Anomalie["gravite"] })
-                  }
-                  className="input-field"
-                >
-                  {Object.entries(GRAVITES).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </Field>
+                  <X className="size-4" />
+                </button>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Motif de l'anomalie">
+                  <select
+                    value={selection}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      updateAnomalie(i, {
+                        motif_anomalie_id: val === "autre" ? null : Number(val),
+                        ...(val === "autre" ? {} : { description: "" }),
+                      });
+                    }}
+                    disabled={motifsLoading && motifs.length === 0}
+                    className="input-field"
+                  >
+                    {motifs.map((m) => (
+                      <option key={m.id} value={String(m.id)}>
+                        {m.libelle}
+                      </option>
+                    ))}
+                    <option value="autre">Autre</option>
+                  </select>
+                </Field>
+                <Field label="Gravité">
+                  <select
+                    value={a.gravite}
+                    onChange={(e) =>
+                      updateAnomalie(i, { gravite: e.target.value as Anomalie["gravite"] })
+                    }
+                    className="input-field"
+                  >
+                    {Object.entries(GRAVITES).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              {estAutre && (
+                <Field label="Précisez le motif *">
+                  <input
+                    required
+                    value={a.description ?? ""}
+                    onChange={(e) => updateAnomalie(i, { description: e.target.value })}
+                    placeholder="Ex. : Assurance expirée, défaut de pièce…"
+                    className="input-field"
+                  />
+                </Field>
+              )}
             </div>
-            <Field label="Description *">
-              <input
-                required
-                value={a.description}
-                onChange={(e) => updateAnomalie(i, { description: e.target.value })}
-                className="input-field"
-              />
-            </Field>
-          </div>
-        ))}
+          );
+        })}
         <button
           type="button"
-          onClick={() => onChangeAnomalies((list) => [...list, NOUVELLE_ANOMALIE])}
+          onClick={() =>
+            onChangeAnomalies((list) => [
+              ...list,
+              {
+                ...NOUVELLE_ANOMALIE,
+                motif_anomalie_id: motifs.length > 0 ? motifs[0].id : null,
+              },
+            ])
+          }
           className="btn-ghost inline-flex w-fit items-center gap-2 text-sm"
         >
           <Plus className="size-4" />

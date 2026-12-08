@@ -14,6 +14,7 @@ import {
   Settings,
   ShieldCheck,
   TrafficCone,
+  TriangleAlert,
   UserRound,
   Users,
   Bell,
@@ -109,6 +110,14 @@ export const ESPACES: Espace[] = [
           "categories_vehicules",
           "types_chauffeurs",
         ],
+        section: "configuration",
+      },
+      {
+        href: "/admin/configuration/anomalies",
+        label: "Motifs d'anomalies",
+        icon: TriangleAlert,
+        module: "motifs_anomalies",
+        sousModules: ["types_documents", "controles"],
         section: "configuration",
       },
 

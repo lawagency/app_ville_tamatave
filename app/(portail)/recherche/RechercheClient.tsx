@@ -168,6 +168,16 @@ function RechercheContent() {
       : null;
   const itemControle = controleModal.item ?? retourControle;
   const controleOuvert = controleModal.open || retourControle !== null;
+  const rawTypeVehiculeId =
+    itemControle?.type === "vehicule"
+      ? (itemControle.details?.type_vehicule_id ?? itemControle.details?.type_id)
+      : undefined;
+  const typeVehiculeControle =
+    typeof rawTypeVehiculeId === "number"
+      ? rawTypeVehiculeId
+      : typeof rawTypeVehiculeId === "string" && /^\d+$/.test(rawTypeVehiculeId)
+        ? Number(rawTypeVehiculeId)
+        : undefined;
 
   return (
     <>
@@ -332,6 +342,7 @@ function RechercheContent() {
         onClose={fermerControle}
         typeControle="recherche_manuelle"
         vehiculeId={itemControle?.type === "vehicule" ? itemControle.id : undefined}
+        typeVehiculeId={typeVehiculeControle}
         chauffeurId={itemControle?.type === "chauffeur" ? itemControle.id : undefined}
         proprietaireId={itemControle?.type === "proprietaire" ? itemControle.id : undefined}
         referenceCode={qParam.trim() || undefined}

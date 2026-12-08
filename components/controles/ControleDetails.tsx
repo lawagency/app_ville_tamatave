@@ -64,16 +64,24 @@ export default function ControleDetails({ controle }: { controle: Controle }) {
         {anomalies?.length === 0 && <p className="text-sm text-text-muted">Aucune anomalie</p>}
         {anomalies && anomalies.length > 0 && (
           <ul className="space-y-2">
-            {anomalies.map((a, i) => (
-              <li
-                key={i}
-                className="flex flex-wrap items-center gap-4 rounded-md border border-border bg-surface px-4 py-3 text-sm"
-              >
-                <span className="font-semibold">{TYPES_ANOMALIE[a.type_anomalie]}</span>
-                <StatusDot tone={TONS_GRAVITE[a.gravite]} label={GRAVITES[a.gravite]} />
-                <span className="text-text-muted">{a.description}</span>
-              </li>
-            ))}
+            {anomalies.map((a, i) => {
+              const libelle =
+                a.motif_anomalie?.libelle ??
+                a.motif_anomalie_libelle ??
+                a.motif_libelle ??
+                (a.type_anomalie ? TYPES_ANOMALIE[a.type_anomalie] : undefined) ??
+                (a.motif_anomalie_id ? `Motif #${a.motif_anomalie_id}` : "Autre");
+              return (
+                <li
+                  key={i}
+                  className="flex flex-wrap items-center gap-4 rounded-md border border-border bg-surface px-4 py-3 text-sm"
+                >
+                  <span className="font-semibold">{libelle}</span>
+                  <StatusDot tone={TONS_GRAVITE[a.gravite]} label={GRAVITES[a.gravite]} />
+                  {a.description && <span className="text-text-muted">{a.description}</span>}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

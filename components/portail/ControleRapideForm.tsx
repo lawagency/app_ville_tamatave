@@ -7,11 +7,11 @@ import { Field } from "@/components/ui";
 import { api } from "@/lib/api";
 import { controlesRoutes } from "@/lib/apiRoutes";
 import { queueOfflineControle } from "@/lib/offlineControl";
+import { serialiserAnomalies, useMotifsAnomalies } from "@/lib/useMotifsAnomalies";
 import { toast, useOfflineStore } from "@/stores";
 import {
   GRAVITES,
   RESULTATS_CONTROLE,
-  TYPES_ANOMALIE,
   type Anomalie,
   type Controle,
 } from "@/types";
@@ -20,6 +20,7 @@ type Props = {
   typeControle: Controle["type_controle"];
   defaultResultat?: Controle["resultat"];
   vehiculeId?: number;
+  typeVehiculeId?: number;
   chauffeurId?: number;
   proprietaireId?: number;
   referenceCode?: string;
@@ -30,35 +31,49 @@ export default function ControleRapideForm({
   typeControle,
   defaultResultat = "autorise",
   vehiculeId,
+  typeVehiculeId,
   chauffeurId,
   proprietaireId,
   referenceCode,
   onSuccess,
 }: Props) {
   const online = useOfflineStore((s) => s.online);
+  const { motifs, loading: motifsLoading } = useMotifsAnomalies(typeVehiculeId);
   const [resultat, setResultat] = useState<Controle["resultat"]>(defaultResultat);
   const [observations, setObservations] = useState("");
   const [avecAnomalie, setAvecAnomalie] = useState(defaultResultat === "non_autorise");
-  const [typeAnomalie, setTypeAnomalie] =
-    useState<Anomalie["type_anomalie"]>("document_expire");
+  const [motifSelection, setMotifSelection] = useState<string>("");
   const [gravite, setGravite] = useState<Anomalie["gravite"]>("haute");
   const [descriptionAnomalie, setDescriptionAnomalie] = useState("");
   const [pending, setPending] = useState(false);
 
+  const selectionEffective =
+    motifSelection === "autre"
+      ? "autre"
+      : motifs.some((m) => String(m.id) === motifSelection)
+        ? motifSelection
+        : motifs.length > 0
+          ? String(motifs[0].id)
+          : "autre";
+  const estAutre = selectionEffective === "autre";
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (avecAnomalie && estAutre && !descriptionAnomalie.trim()) {
+      toast.error("Veuillez préciser le motif de l'anomalie.");
+      return;
+    }
     setPending(true);
 
-    const anomalies: Anomalie[] =
-      avecAnomalie && descriptionAnomalie.trim()
-        ? [
-            {
-              type_anomalie: typeAnomalie,
-              gravite,
-              description: descriptionAnomalie.trim(),
-            },
-          ]
-        : [];
+    const anomalies: Anomalie[] = avecAnomalie
+      ? serialiserAnomalies([
+          {
+            motif_anomalie_id: estAutre ? null : Number(selectionEffective),
+            gravite,
+            description: estAutre ? descriptionAnomalie.trim() : undefined,
+          },
+        ])
+      : [];
 
     const payload = {
       type_controle: typeControle,
@@ -155,17 +170,19 @@ export default function ControleRapideForm({
 
       {avecAnomalie && (
         <div className="grid gap-3 rounded-md border border-border bg-surface p-3 sm:grid-cols-2">
-          <Field label="Type d'anomalie">
+          <Field label="Motif de l'anomalie">
             <select
-              value={typeAnomalie}
-              onChange={(e) => setTypeAnomalie(e.target.value as Anomalie["type_anomalie"])}
+              value={selectionEffective}
+              onChange={(e) => setMotifSelection(e.target.value)}
+              disabled={motifsLoading && motifs.length === 0}
               className="input-field"
             >
-              {Object.entries(TYPES_ANOMALIE).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
+              {motifs.map((m) => (
+                <option key={m.id} value={String(m.id)}>
+                  {m.libelle}
                 </option>
               ))}
+              <option value="autre">Autre</option>
             </select>
           </Field>
           <Field label="Gravité">
@@ -181,17 +198,19 @@ export default function ControleRapideForm({
               ))}
             </select>
           </Field>
-          <div className="sm:col-span-2">
-            <Field label="Description de l'anomalie *">
-              <input
-                required
-                value={descriptionAnomalie}
-                onChange={(e) => setDescriptionAnomalie(e.target.value)}
-                placeholder="Ex. : Assurance expirée, défaut de pièce…"
-                className="input-field"
-              />
-            </Field>
-          </div>
+          {estAutre && (
+            <div className="sm:col-span-2">
+              <Field label="Précisez le motif *">
+                <input
+                  required
+                  value={descriptionAnomalie}
+                  onChange={(e) => setDescriptionAnomalie(e.target.value)}
+                  placeholder="Ex. : Assurance expirée, défaut de pièce…"
+                  className="input-field"
+                />
+              </Field>
+            </div>
+          )}
         </div>
       )}
 

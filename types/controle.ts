@@ -30,10 +30,25 @@ export const GRAVITES = {
   critique: "Critique",
 };
 
+export type MotifAnomalie = {
+  id: number;
+  libelle: string;
+  type_vehicule_id: number | null;
+  type_vehicule_nom?: string | null;
+  type_vehicule?: { id: number; nom: string } | null;
+  actif: boolean;
+  created_at?: string;
+};
+
 export type Anomalie = {
-  type_anomalie: keyof typeof TYPES_ANOMALIE;
+  motif_anomalie_id?: number | null;
+  motif_anomalie_libelle?: string | null;
+  motif_libelle?: string | null;
+  motif_anomalie?: { id: number; libelle: string } | null;
+  /** Ancien champ conservé uniquement pour l'affichage de l'historique. */
+  type_anomalie?: keyof typeof TYPES_ANOMALIE;
   gravite: keyof typeof GRAVITES;
-  description: string;
+  description?: string | null;
 };
 
 export type Controle = {

@@ -16,6 +16,7 @@ export { useCompteNonActifStore, type ContactMairie } from "./compteNonActifStor
 export { useTypesDocumentsStore } from "./typesDocumentsStore";
 export { useSousTypesDocumentsStore } from "./sousTypesDocumentsStore";
 export { useTypesVehiculesStore } from "./typesVehiculesStore";
+export { useMotifsAnomaliesStore } from "./motifsAnomaliesStore";
 export { useCategoriesVehiculesStore } from "./categoriesVehiculesStore";
 export { useChauffeursStore, useMesChauffeursStore } from "./chauffeursStore";
 export { useDocumentsStore } from "./documentsStore";

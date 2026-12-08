@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/ui";
 import { readForm } from "@/lib/api";
 import { peutVoir } from "@/lib/espaces";
 import { useAction } from "@/lib/useAction";
+import { serialiserAnomalies } from "@/lib/useMotifsAnomalies";
 import { useAuthStore, useControlesStore, useUnitesControleStore } from "@/stores";
 import { RESULTATS_CONTROLE, TYPES_CONTROLE, type Anomalie, type Controle } from "@/types";
 
@@ -55,7 +56,7 @@ export default function NouveauControleClient() {
       () =>
         controles.create({
           ...readForm(form, CONTROLE_NUMBER_FIELDS),
-          ...(anomalies.length ? { anomalies } : {}),
+          ...(anomalies.length ? { anomalies: serialiserAnomalies(anomalies) } : {}),
         }),
       "Contrôle enregistré",
     );

@@ -12,6 +12,7 @@ import { CellTitle, DataTable, FilterTabs, PageHeader, type Tone } from "@/compo
 import { formatDate, readForm } from "@/lib/api";
 import { peutVoir } from "@/lib/espaces";
 import { useAction } from "@/lib/useAction";
+import { serialiserAnomalies } from "@/lib/useMotifsAnomalies";
 import { RESULTATS_CONTROLE, TYPES_CONTROLE, type Anomalie, type Controle } from "@/types";
 import { useAuthStore, useControlesStore, useUnitesControleStore } from "@/stores";
 
@@ -59,7 +60,7 @@ export default function ControlesPage() {
       () =>
         controles.create({
           ...readForm(form, CONTROLE_NUMBER_FIELDS),
-          ...(anomalies.length ? { anomalies } : {}),
+          ...(anomalies.length ? { anomalies: serialiserAnomalies(anomalies) } : {}),
         }),
       "Contrôle enregistré",
     );

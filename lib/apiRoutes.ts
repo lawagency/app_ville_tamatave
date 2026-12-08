@@ -109,6 +109,13 @@ export const controlesRoutes = {
   detail: (id: number | string) => `/controles/${id}`, // GET, PATCH, DELETE
 };
 
+// MOTIFS D'ANOMALIES
+// src/motifs-anomalies/motifs-anomalies.controller.ts
+export const motifsAnomaliesRoutes = {
+  list: '/motifs-anomalies', // GET, POST
+  detail: (id: number | string) => `/motifs-anomalies/${id}`, // GET, PATCH, DELETE
+};
+
 // DOCUMENTS
 // src/documents/documents.controller.ts
 export const documentsRoutes = {

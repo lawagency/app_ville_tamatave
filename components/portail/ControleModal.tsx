@@ -11,6 +11,7 @@ type Props = {
   onClose: () => void;
   typeControle: Controle["type_controle"];
   vehiculeId?: number;
+  typeVehiculeId?: number;
   chauffeurId?: number;
   proprietaireId?: number;
   referenceCode?: string;
@@ -21,6 +22,7 @@ export default function ControleModal({
   onClose,
   typeControle,
   vehiculeId,
+  typeVehiculeId,
   chauffeurId,
   proprietaireId,
   referenceCode,
@@ -74,6 +76,7 @@ export default function ControleModal({
             <ControleRapideForm
               typeControle={typeControle}
               vehiculeId={vehiculeId}
+              typeVehiculeId={typeVehiculeId}
               chauffeurId={chauffeurId}
               proprietaireId={proprietaireId}
               referenceCode={referenceCode}

@@ -117,6 +117,12 @@ export default function VerificationResultat({ data, code, onBack }: Props) {
 
   const vehiculeId =
     data.vehicule_id ?? data.vehicule?.id ?? (cibleType === "vehicule" ? cibleId : undefined);
+  const typeVehiculeId =
+    data.type_vehicule_id ??
+    data.vehicule?.type_vehicule_id ??
+    data.vehicule?.type_id ??
+    (cibleType === "vehicule" ? (data.cible?.type_vehicule_id ?? data.cible?.type_id) : undefined) ??
+    undefined;
   const chauffeurId =
     data.chauffeur_id ??
     (typeof data.chauffeur === "object" ? data.chauffeur?.id : undefined) ??
@@ -229,6 +235,7 @@ export default function VerificationResultat({ data, code, onBack }: Props) {
                 typeControle="qr_scan"
                 defaultResultat={statutCirculation}
                 vehiculeId={vehiculeId}
+                typeVehiculeId={typeVehiculeId ?? undefined}
                 chauffeurId={chauffeurId}
                 proprietaireId={proprietaireId}
                 referenceCode={code}
