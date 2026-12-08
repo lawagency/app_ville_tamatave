@@ -107,70 +107,57 @@ function LoginFormContent() {
           </Link>
           <div className="p-4 sm:p-8">
         <span className="flex size-12 items-center justify-center rounded-md bg-primary/10 text-primary">
-          {mode === "agent" ? <ShieldCheck className="size-6 lg:hidden" /> : <LogIn className="size-6" />}
-          {mode === "agent" && <LogIn className="hidden size-6 lg:block" />}
+          {mode === "agent" ? <ShieldCheck className="size-6" /> : <LogIn className="size-6" />}
         </span>
         <h1 className="page-title mt-4 text-center">Connexion au portail</h1>
         <p className="mt-1 text-center text-sm text-text-muted">
           Accédez à votre espace sécurisé.
         </p>
 
-        <div className="mt-5 lg:hidden">
+        <div className="mt-5">
           <FilterTabs
             value={mode}
             onChange={(next) => {
               setMode(next);
               setError(undefined);
             }}
-            className="flex-col items-stretch [&>button]:w-full [&>button]:justify-center"
+            className="flex-col items-stretch lg:grid lg:grid-cols-2 [&>button]:w-full [&>button]:justify-center lg:[&>button]:whitespace-nowrap"
             tabs={[
               { key: "particulier", label: "E-mail et mot de passe", tone: "primary" },
-              { key: "agent", label: "Agent de contrôle", tone: "success" },
+              { key: "agent", label: "Agent de contrôle", tone: "primary" },
             ]}
           />
         </div>
 
         {error && <p className="alert-error mt-5">{error}</p>}
 
-        <form
-          onSubmit={submitParticulier}
-          className={`mt-6 space-y-4 ${mode === "agent" ? "hidden lg:block" : ""}`}
-        >
-          <Field label="Email">
-            <input
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              placeholder="nom@exemple.mg"
-              className="input-field"
-            />
-          </Field>
-          <Field label="Mot de passe">
-            <PasswordInput
-              name="password"
-              required
-              autoComplete="current-password"
-              className="input-field"
-            />
-          </Field>
-          <LoadingButton type="submit" loading={loading} className="btn-primary w-full">
-            Se connecter
-          </LoadingButton>
-          <div className="space-y-2 pt-2 text-center text-xs text-text-muted">
-            <p>
-              Propriétaire : créez votre compte{" "}
-              <Link href="/proprietaire/inscription" className="font-semibold text-primary hover:underline">
-                ici
-              </Link>.
-            </p>
-            <p>Chauffeur : demandez votre accès à la mairie.</p>
-          </div>
-        </form>
-
-        {mode === "agent" && (
-          <form onSubmit={submitAgent} className="mt-6 space-y-4 lg:hidden">
-            <Field label="Code d'accès de l'unité *">
+        {mode === "particulier" ? (
+          <form onSubmit={submitParticulier} className="mt-6 space-y-4">
+            <Field label="Email">
+              <input
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="nom@exemple.mg"
+                className="input-field"
+              />
+            </Field>
+            <Field label="Mot de passe">
+              <PasswordInput
+                name="password"
+                required
+                autoComplete="current-password"
+                className="input-field"
+              />
+            </Field>
+            <LoadingButton type="submit" loading={loading} className="btn-primary w-full">
+              Se connecter
+            </LoadingButton>
+          </form>
+        ) : (
+          <form onSubmit={submitAgent} className="mt-6 space-y-4">
+            <Field label="Code d'accès">
               <div className="relative">
                 <KeyRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" />
                 <input
@@ -178,7 +165,7 @@ function LoginFormContent() {
                   type="text"
                   required
                   autoComplete="off"
-                  placeholder="Ex. ABC123"
+                  placeholder="Ex. PM-TAM-01"
                   className="input-field pl-9 uppercase"
                 />
               </div>
@@ -187,11 +174,21 @@ function LoginFormContent() {
               Code fourni à votre unité de contrôle (police municipale, gendarmerie…) pour
               effectuer les contrôles sur le terrain.
             </p>
-            <LoadingButton type="submit" loading={loading} className="btn-secondary w-full">
-              Activer la session agent
+            <LoadingButton type="submit" loading={loading} className="btn-primary w-full">
+              Se connecter
             </LoadingButton>
           </form>
         )}
+
+        <div className="mt-6 space-y-2 text-center text-xs text-text-muted">
+          <p>
+            Propriétaire : créez votre compte{" "}
+            <Link href="/proprietaire/inscription" className="font-semibold text-primary hover:underline">
+              ici
+            </Link>.
+          </p>
+          <p>Chauffeur : demandez votre accès à la mairie.</p>
+        </div>
 
           </div>
         </section>

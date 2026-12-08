@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Car, Contact, Search, UserRound, Shield } from "lucide-react";
 import ControleModal from "@/components/portail/ControleModal";
+import VerificationResultat from "@/components/portail/VerificationResultat";
 import Skeleton from "@/components/Skeleton";
 import { StatusBadge } from "@/components/ui";
 import { peutFaire } from "@/lib/espaces";
@@ -15,13 +16,14 @@ import {
   STATUTS_FICHE,
   STATUTS_VEHICULE,
   type AutorisationCirculation,
+  type QrCodeScanResult,
   type StatutChauffeur,
   type StatutFiche,
   type StatutVehicule,
 } from "@/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
-import { portailRoutes } from "@/lib/apiRoutes";
+import { portailRoutes, qrCodesRoutes } from "@/lib/apiRoutes";
 
 type ResultatRecherche = {
   type: "vehicule" | "chauffeur" | "proprietaire";
@@ -71,6 +73,13 @@ function RechercheContent() {
     item: ResultatRecherche | null;
     open: boolean;
   }>({ item: null, open: false });
+  const [detailData, setDetailData] = useState<QrCodeScanResult | null>(null);
+  const [detailCode, setDetailCode] = useState("");
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    setIsMobile(typeof window !== "undefined" && window.innerWidth < 768);
+  }, []);
 
   useEffect(() => {
     const q = qParam.trim();
@@ -108,10 +117,22 @@ function RechercheContent() {
     };
   }, [qParam]);
 
+  async function fetchDetail(type: string, id: number) {
+    try {
+      const res = await fetch(`${API_URL}${qrCodesRoutes.cible(type, id)}`);
+      const data = await res.json();
+      setDetailData(data as QrCodeScanResult);
+      setDetailCode(`${type}-${id}`);
+    } catch {
+      setDetailData(null);
+    }
+  }
+
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const q = saisie.trim();
     setControleModal({ item: null, open: false });
+    setDetailData(null);
     router.push(q ? `/recherche?q=${encodeURIComponent(q)}` : "/recherche");
   }
 
@@ -211,60 +232,101 @@ function RechercheContent() {
               return (
                 <article key={`${item.type}-${item.id}`} className="card mobile-flat space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <Link
-                      href={`/recherche/${item.type}/${item.id}?q=${encodeURIComponent(qParam)}`}
-                      className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                      aria-label={`Afficher les détails : ${item.libelle}`}
-                    >
-                      <div className="flex min-w-0 items-start gap-3">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
-                          <Icon className="size-5" />
-                        </span>
-                        <div>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-                            {meta.label}
+                    {isMobile ? (
+                      <div
+                        onClick={() => fetchDetail(item.type, item.id)}
+                        className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-3 rounded-sm border border-border cursor-pointer hover:bg-background transition-colors"
+                        aria-label={`Afficher les détails : ${item.libelle}`}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => e.key === "Enter" && fetchDetail(item.type, item.id)}
+                      >
+                        <div className="flex min-w-0 items-start gap-3">
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                            <Icon className="size-5" />
                           </span>
-                          <h2 className="font-bold text-text-main">{item.libelle}</h2>
-                          <div className="mt-1 flex flex-wrap gap-2 text-xs text-text-muted">
-                            {typeof details.couleur === "string" && details.couleur && (
-                              <span>Couleur : {details.couleur}</span>
-                            )}
-                            {typeof details.statut_professionnel === "string" &&
-                              details.statut_professionnel && (
-                                <span>Situation : {details.statut_professionnel}</span>
+                          <div>
+                            <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+                              {meta.label}
+                            </span>
+                            <h2 className="font-bold text-text-main">{item.libelle}</h2>
+                            <div className="mt-1 flex flex-wrap gap-2 text-xs text-text-muted">
+                              {typeof details.couleur === "string" && details.couleur && (
+                                <span>Couleur : {details.couleur}</span>
                               )}
+                              {typeof details.statut_professionnel === "string" &&
+                                details.statut_professionnel && (
+                                  <span>Situation : {details.statut_professionnel}</span>
+                                )}
+                            </div>
                           </div>
                         </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <StatusBadge tone={statut.tone} label={statut.label} />
+                          {autorisation && (
+                            <StatusBadge tone={autorisation.tone} label={autorisation.label} />
+                          )}
+                        </div>
                       </div>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <StatusBadge tone={statut.tone} label={statut.label} />
-                        {autorisation && (
-                          <StatusBadge tone={autorisation.tone} label={autorisation.label} />
-                        )}
-                      </div>
-                    </Link>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => ouvrirControle(item)}
-                        className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
-                        aria-label="Contrôler"
+                    ) : (
+                      <Link
+                        href={`/recherche/${item.type}/${item.id}?q=${encodeURIComponent(qParam)}`}
+                        className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        aria-label={`Afficher les détails : ${item.libelle}`}
                       >
-                        <Shield className="size-3.5" />
-                        Contrôler
-                      </button>
-                    </div>
+                        <div className="flex min-w-0 items-start gap-3">
+                          <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                            <Icon className="size-5" />
+                          </span>
+                          <div>
+                            <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+                              {meta.label}
+                            </span>
+                            <h2 className="font-bold text-text-main">{item.libelle}</h2>
+                            <div className="mt-1 flex flex-wrap gap-2 text-xs text-text-muted">
+                              {typeof details.couleur === "string" && details.couleur && (
+                                <span>Couleur : {details.couleur}</span>
+                              )}
+                              {typeof details.statut_professionnel === "string" &&
+                                details.statut_professionnel && (
+                                  <span>Situation : {details.statut_professionnel}</span>
+                                )}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <StatusBadge tone={statut.tone} label={statut.label} />
+                          {autorisation && (
+                            <StatusBadge tone={autorisation.tone} label={autorisation.label} />
+                          )}
+                        </div>
+                      </Link>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => ouvrirControle(item)}
+                      className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+                      aria-label="Contrôler"
+                    >
+                      <Shield className="size-3.5" />
+                      Contrôler
+                    </button>
                   </div>
                 </article>
               );
             })}
           </div>
         )}
+
+        {detailData && isMobile && (
+          <div className="mt-6">
+            <VerificationResultat data={detailData} code={detailCode} />
+          </div>
+        )}
       </div>
 
-      {/* Modal de contrôle - affichée au-dessus de tout */}
       <ControleModal
         open={controleOuvert}
         onClose={fermerControle}
