@@ -79,9 +79,9 @@ export default function HistoriqueScansTab({
     const code = c.qr_code ?? c.code ?? codeParId.get(Number(c.qr_code_id)) ?? "";
     return [
       code,
-      c.profil,
+      c.categorie_service,
+      c.nom_service,
       nomAgent(c),
-      c.ip_address ?? c.ip,
       CIBLES_QR_CODE[c.cible_type] ?? c.cible_type,
     ].some((v) => v?.toLowerCase().includes(q));
   });
@@ -108,16 +108,12 @@ export default function HistoriqueScansTab({
     {
       label: "Profil",
       render: (c) => (
-        <StatusBadge tone={tonProfil(c.profil)} label={c.profil || "Public"} />
+        <StatusBadge tone={tonProfil(c.categorie_service)} label={c.categorie_service || "Public"} />
       ),
     },
     {
       label: "Agent",
-      render: (c) => nomAgent(c),
-    },
-    {
-      label: "IP",
-      render: (c) => <code>{c.ip_address ?? c.ip ?? "—"}</code>,
+      render: (c) => <span>{c.nom_service || "—"}</span>,
     },
   ];
 
@@ -149,7 +145,7 @@ export default function HistoriqueScansTab({
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Rechercher agent, IP, profil…"
+                placeholder="Rechercher agent, profil, service…"
                 className="input-field pl-9"
               />
             </div>
@@ -172,11 +168,11 @@ export default function HistoriqueScansTab({
             <p className="card-title mb-1">Consultation</p>
             <p>
               <span className="text-text-muted">Profil : </span>
-              {c.profil || "Public"}
+              {c.categorie_service || "Public"}
             </p>
             <p>
               <span className="text-text-muted">Agent : </span>
-              {nomAgent(c)}
+              {c.nom_service || "—"}
             </p>
             <p>
               <span className="text-text-muted">Adresse IP : </span>

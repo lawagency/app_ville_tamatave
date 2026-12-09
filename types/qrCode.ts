@@ -94,6 +94,7 @@ export type ScanEntityInfo = {
   chauffeur_id?: number | null;
   type_vehicule_id?: number | null;
   type_id?: number | null;
+  type_vehicule_nom?: string | null;
   proprietaire?: Pick<ScanEntityInfo, "id" | "identifiant" | "nom" | "prenom"> | null;
   chauffeur?: Pick<ScanEntityInfo, "id" | "identifiant" | "nom" | "prenom"> | null;
 };
@@ -141,6 +142,8 @@ export type QrConsultation = {
   cible_type: CibleQrCode;
   cible_id: number;
   profil?: string | null;
+  categorie_service?: string | null;
+  nom_service?: string | null;
   corps_controle_id?: number | null;
   corps_controle_nom?: string | null;
   unite_nom?: string | null;

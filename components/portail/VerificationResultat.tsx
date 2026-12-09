@@ -97,6 +97,8 @@ export default function VerificationResultat({ data, code, onBack }: Props) {
   const modele = [data.vehicule?.marque ?? data.cible?.marque, data.vehicule?.modele ?? data.cible?.modele]
     .filter(Boolean)
     .join(" ");
+  const typeVehiculeNom =
+    data.vehicule?.type_vehicule_nom ?? data.cible?.type_vehicule_nom;
   const nomCible =
     nomPersonne(data.cible) ??
     nomPersonne(data.chauffeur) ??
@@ -200,6 +202,11 @@ export default function VerificationResultat({ data, code, onBack }: Props) {
                 </>
               )}
               {modele && <p className="text-sm text-text-muted">{modele}</p>}
+              {typeVehiculeNom && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 text-xs font-medium">
+                  {typeVehiculeNom}
+                </span>
+              )}
             </div>
           </div>
 

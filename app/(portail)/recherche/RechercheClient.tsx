@@ -232,6 +232,10 @@ function RechercheContent() {
               const Icon = meta.icon;
               const statut = badgeStatut(item);
               const details = item.details ?? {};
+              const typeVehiculeNom =
+                typeof details.type_vehicule_nom === "string" && details.type_vehicule_nom
+                  ? details.type_vehicule_nom
+                  : undefined;
               const autorisationKey = details.autorisation_circulation as
                 | AutorisationCirculation
                 | undefined;
@@ -268,6 +272,11 @@ function RechercheContent() {
                                 details.statut_professionnel && (
                                   <span>Situation : {details.statut_professionnel}</span>
                                 )}
+                              {typeVehiculeNom && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 text-xs font-medium">
+                                  {typeVehiculeNom}
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -301,6 +310,11 @@ function RechercheContent() {
                                 details.statut_professionnel && (
                                   <span>Situation : {details.statut_professionnel}</span>
                                 )}
+                              {typeVehiculeNom && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 text-xs font-medium">
+                                  {typeVehiculeNom}
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ClipboardCheck, WifiOff } from "lucide-react";
 import LoadingButton from "@/components/LoadingButton";
 import { Field } from "@/components/ui";
@@ -46,13 +46,6 @@ export default function ControleRapideForm({
   const [gravite, setGravite] = useState<Anomalie["gravite"]>("haute");
   const [descriptionAnomalie, setDescriptionAnomalie] = useState("");
   const [pending, setPending] = useState(false);
-
-  /** Synchronisation : si le motif sélectionné n'existe plus dans la liste, bascule sur "Autre". */
-  useEffect(() => {
-    if (motifSelection !== "autre" && !motifs.some((m) => String(m.id) === motifSelection)) {
-      setMotifSelection("autre");
-    }
-  }, [motifs, motifSelection]);
 
   const selectionEffective =
     motifSelection === "autre" || !motifs.some((m) => String(m.id) === motifSelection)

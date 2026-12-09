@@ -44,8 +44,7 @@ import {
   type StatutQrCode,
 } from "@/types";
 
-type Onglet = "qr_codes" | "historique";
-type Filtre = "tous" | StatutQrCode;
+type Onglet = "actifs" | "revoques" | "historique";
 
 export default function QrCodesPage() {
   const user = useAuthStore((s) => s.user);
@@ -60,9 +59,8 @@ export default function QrCodesPage() {
   const chauffeurs = useChauffeursStore((s) => s.items);
   const proprietaires = useProprietairesStore((s) => s.items);
 
-  const [onglet, setOnglet] = useState<Onglet>("qr_codes");
+  const [onglet, setOnglet] = useState<Onglet>("actifs");
   const [qrCodeFiltreId, setQrCodeFiltreId] = useState("");
-  const [filtre, setFiltre] = useState<Filtre>("tous");
   const [search, setSearch] = useState("");
   const [genererOpen, setGenererOpen] = useState(false);
   const [aRevoquer, setARevoquer] = useState<QrCode | null>(null);
@@ -81,17 +79,21 @@ export default function QrCodesPage() {
   const lookups = { vehicules, chauffeurs, proprietaires };
   const q = search.trim().toLowerCase();
 
-  const trouves = qrCodes.items.filter((item) => {
-    if (!q) return true;
-    const cible = libelleCibleQrCode(item, lookups);
-    const typeLabel = CIBLES_QR_CODE[item.cible_type] ?? item.cible_type;
-    return [item.code, typeLabel, cible.titre, cible.sousTitre].some((v) =>
-      v?.toLowerCase().includes(q),
-    );
-  });
+  const actifs = qrCodes.items.filter((item) => item.statut === "actif");
+  const revoques = qrCodes.items.filter((item) => item.statut === "revoque");
 
-  const rows =
-    filtre === "tous" ? trouves : trouves.filter((item) => item.statut === filtre);
+  const filtrerParRecherche = (items: QrCode[]) => {
+    if (!q) return items;
+    return items.filter((item) => {
+      const cible = libelleCibleQrCode(item, lookups);
+      const typeLabel = CIBLES_QR_CODE[item.cible_type] ?? item.cible_type;
+      return [item.code, typeLabel, cible.titre, cible.sousTitre].some((v) =>
+        v?.toLowerCase().includes(q),
+      );
+    });
+  };
+
+  const rows = filtrerParRecherche(onglet === "actifs" ? actifs : revoques);
 
   function telecharger(qr: QrCode) {
     void telechargement.run(() => telechargerImageQrCode(qr), "Image QR téléchargée");
@@ -106,11 +108,17 @@ export default function QrCodesPage() {
     <FilterTabs
       value={onglet}
       onChange={(next) => {
-        if (next === "qr_codes") setQrCodeFiltreId("");
+        if (next === "historique") setQrCodeFiltreId("");
         setOnglet(next);
       }}
       tabs={[
-        { key: "qr_codes", label: "QR codes", count: qrCodes.items.length, tone: "primary" },
+        {
+          key: "actifs",
+          label: "QR codes actifs",
+          count: actifs.length,
+          tone: "success",
+        },
+        { key: "revoques", label: "QR codes révoqués", count: revoques.length, tone: "danger" },
         { key: "historique", label: "Historique des scans", tone: "muted" },
       ]}
     />
@@ -247,28 +255,15 @@ export default function QrCodesPage() {
           toolbar={
             <div className="flex flex-wrap items-center justify-between gap-4">
               {ongletsPrincipaux}
-              <div className="flex flex-wrap items-center gap-3">
-                <select
-                  value={filtre}
-                  onChange={(e) => setFiltre(e.target.value as Filtre)}
-                  aria-label="Filtrer par statut"
-                  className="input-field w-auto"
-                >
-                  <option value="tous">Tous les statuts</option>
-                  <option value="actif">Actifs</option>
-                  <option value="revoque">Révoqués</option>
-                  <option value="expire">Expirés</option>
-                </select>
-                <div className="relative w-full sm:w-72">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" />
-                  <input
-                    type="search"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Rechercher par code, cible, immat…"
-                    className="input-field pl-9"
-                  />
-                </div>
+              <div className="relative w-full sm:w-72">
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Rechercher par code, cible, immat…"
+                  className="input-field pl-9"
+                />
               </div>
             </div>
           }
