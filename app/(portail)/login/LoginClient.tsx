@@ -51,6 +51,16 @@ function LoginFormContent() {
         router.replace(destinationApresConnexion("/chauffeur/espace"));
         return;
       }
+      if (role === "agent_police" || role === "agent_controle_municipal") {
+        toast.success("Connexion réussie");
+        router.replace(destinationApresConnexion("/agent/profil"));
+        return;
+      }
+      if (role === "super_admin" || role === "administrateur_general") {
+        toast.success("Connexion réussie");
+        router.replace(destinationApresConnexion("/admin/dashboard"));
+        return;
+      }
       if (role) {
         toast.success("Connexion réussie");
         router.replace(destinationApresConnexion("/admin/espaces"));

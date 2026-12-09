@@ -44,6 +44,7 @@ export type Vehicule = {
   autorisation_circulation: AutorisationCirculation;
   est_a_vendre: boolean;
   est_vendu: boolean;
+  est_vole: boolean;
   date_enregistrement: string;
   /** Propriétaire actuel (jointure proprietaires). */
   proprietaire_actuel_id: number | null;
