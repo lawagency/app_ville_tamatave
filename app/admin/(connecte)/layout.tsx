@@ -9,7 +9,11 @@ import { useAuthStore } from "@/stores";
 export default function ConnecteLayout({ children }: { children: React.ReactNode }) {
   const token = useAuthStore((s) => s.token);
   const hydrated = useAuthStore((s) => s.hydrated);
-  const sansPermissions = useAuthStore((s) => s.user !== null && s.user.permissions === undefined);
+  const user = useAuthStore((s) => s.user);
+  // Un agent de terrain n'a pas de permissions d'administration : on ne le déconnecte pas,
+  // il est renvoyé vers son espace par le layout /admin.
+  const estAgent = user?.role === "agent_police" || user?.role === "agent_controle_municipal";
+  const sansPermissions = !estAgent && user !== null && user.permissions === undefined;
   const router = useRouter();
 
   useEffect(() => {

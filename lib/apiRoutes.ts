@@ -238,6 +238,7 @@ export const vehiculesRoutes = {
   mesVehiculesChauffeur: (id: number | string) => `/vehicules/mes-vehicules/${id}/chauffeur`, // POST, DELETE
   // Administration
   options: '/vehicules/options', // GET
+  voles: '/vehicules/voles', // GET
   list: '/vehicules', // GET, POST
   detail: (id: number | string) => `/vehicules/${id}`, // GET, PATCH, DELETE
   historique: (id: number | string) => `/vehicules/${id}/historique`, // GET
@@ -246,6 +247,7 @@ export const vehiculesRoutes = {
   photo: (id: number | string) => `/vehicules/${id}/photo`, // POST
   proprietaire: (id: number | string) => `/vehicules/${id}/proprietaire`, // POST
   chauffeur: (id: number | string) => `/vehicules/${id}/chauffeur`, // POST, DELETE
+  signalerVol: (id: number | string) => `/vehicules/${id}/signaler-vol`, // PATCH
 };
 
 // VENTES DE VÉHICULES

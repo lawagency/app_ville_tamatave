@@ -141,31 +141,32 @@ export default function TableVehicules({
         />
       ),
     },
-    {
-      label: "Statut",
-      render: (v) => {
-        const { label, tone } = STATUTS_VEHICULE[v.statut] ?? { label: v.statut, tone: "muted" };
-        const statutVente = ventesActives[v.id] ?? (v.est_a_vendre ? "en_vente" : undefined);
-        const statutVenteAffiche: Record<
-          "en_vente" | "en_attente",
-          { label: string; tone: "primary" | "warning" }
-        > = {
-          en_vente: { label: "En vente", tone: "primary" },
-          en_attente: { label: "Demande d’achat", tone: "warning" },
-        };
-        return (
-          <div className="flex flex-col items-start gap-2">
-            <StatusDot tone={tone} label={label} />
-            {statutVente && (
-              <StatusDot
-                tone={statutVenteAffiche[statutVente].tone}
-                label={statutVenteAffiche[statutVente].label}
-              />
-            )}
-          </div>
-        );
-      },
-    },
+        {
+          label: "Statut",
+          render: (v) => {
+            const { label, tone } = STATUTS_VEHICULE[v.statut] ?? { label: v.statut, tone: "muted" };
+            const statutVente = ventesActives[v.id] ?? (v.est_a_vendre ? "en_vente" : undefined);
+            const statutVenteAffiche: Record<
+              "en_vente" | "en_attente",
+              { label: string; tone: "primary" | "warning" }
+            > = {
+              en_vente: { label: "En vente", tone: "primary" },
+              en_attente: { label: "Demande d’achat", tone: "warning" },
+            };
+            return (
+              <div className="flex flex-col items-start gap-2">
+                <StatusDot tone={tone} label={label} />
+                {statutVente && (
+                  <StatusDot
+                    tone={statutVenteAffiche[statutVente].tone}
+                    label={statutVenteAffiche[statutVente].label}
+                  />
+                )}
+                {v.est_vole && <StatusDot tone="danger" label="Volé" />}
+              </div>
+            );
+          },
+        },
     !masquer.includes("autorisation") && {
       label: "Autorisation",
       render: (v) => {

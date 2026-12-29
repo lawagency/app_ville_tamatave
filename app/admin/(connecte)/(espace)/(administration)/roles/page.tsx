@@ -17,16 +17,6 @@ import {
   RowActions,
   StatusDot,
 } from "@/components/ui";
-import { readForm } from "@/lib/api";
-import { ESPACE_PROPRIETAIRE, ESPACES, espacesDesPermissions, peutVoir } from "@/lib/espaces";
-import { useAction } from "@/lib/useAction";
-import {
-  TOTAL_PERMISSIONS,
-  TOTAL_PERMISSIONS_PROPRIETAIRE,
-  type Permissions,
-  type Role,
-} from "@/types";
-import { useAuthStore, useRolesStore, useUsersStore } from "@/stores";
 
 const SUPER_ADMIN = "super_admin";
 // Profil réservé à l'espace propriétaire : aucune permission d'administration
@@ -150,8 +140,15 @@ export default function RolesPage() {
             label: "Espaces",
             render: (r) => {
               if (r.code === PROPRIETAIRE) return <EspaceProprietaire />;
-              const espaces =
-                r.code === SUPER_ADMIN ? ESPACES : espacesDesPermissions(r.permissions);
+              if (r.code === SUPER_ADMIN) {
+                return (
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
+                    <ShieldCheck className="size-3.5" />
+                    Accès à tous les espaces
+                  </span>
+                );
+              }
+              const espaces = espacesDesPermissions(r.permissions);
               if (espaces.length === 0) return <span className="text-text-muted">Aucun</span>;
               return (
                 <div className="flex flex-wrap gap-1.5">
@@ -294,22 +291,16 @@ export default function RolesPage() {
         </FormSection>
 
         <FormSection title="Espaces et permissions" icon={ShieldCheck} columns={1}>
-          {isProprietaire ? (
-            <>
-              <p className="alert-info">{TEXTE_PROPRIETAIRE}</p>
-              <PermissionsMatrix
-                value={permissions}
-                onChange={setPermissions}
-                espaces={[ESPACE_PROPRIETAIRE]}
-              />
-            </>
-          ) : isSuperAdmin ? (
+          {isSuperAdmin ? (
             <p className="alert-info">
               Le super administrateur a accès à tous les modules, ses permissions ne sont pas
               modifiables.
             </p>
           ) : (
-            <PermissionsMatrix value={permissions} onChange={setPermissions} />
+            <>
+              {isProprietaire && <p className="alert-info">{TEXTE_PROPRIETAIRE}</p>}
+              <PermissionsMatrix value={permissions} onChange={setPermissions} />
+            </>
           )}
         </FormSection>
       </FormModal>

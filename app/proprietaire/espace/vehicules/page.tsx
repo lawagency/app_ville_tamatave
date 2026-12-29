@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, Info, Pencil, Plus, UserCog } from "lucide-react";
+import { Eye, Info, Pencil, Plus, Siren, UserCog } from "lucide-react";
 import { RowActions } from "@/components/ui";
 import TableVehicules from "@/components/vehicules/TableVehicules";
 import VehiculeFormModal from "@/components/vehicules/VehiculeFormModal";
@@ -12,7 +12,7 @@ import { ConfirmDialog } from "@/components/Modal";
 import { peutVoir } from "@/lib/espaces";
 import { api } from "@/lib/api";
 import { chargerVentes, statutVente, ventesActivesParVehicule } from "@/lib/ventesVehicules";
-import { ventesVehiculesRoutes } from "@/lib/apiRoutes";
+import { vehiculesRoutes, ventesVehiculesRoutes } from "@/lib/apiRoutes";
 import type { Vehicule, VenteVehicule } from "@/types";
 import { useAuthStore, useMesVehiculesStore } from "@/stores";
 import { useAction } from "@/lib/useAction";
@@ -30,10 +30,12 @@ export default function MesVehiculesPage() {
   const [modale, setModale] = useState<Modale | null>(null);
   const [vehiculeAMettreEnVente, setVehiculeAMettreEnVente] = useState<Vehicule | null>(null);
   const [venteAAnnuler, setVenteAAnnuler] = useState<VenteVehicule | null>(null);
+  const [vehiculeAVoler, setVehiculeAVoler] = useState<Vehicule | null>(null);
   const [ventes, setVentes] = useState<VenteVehicule[]>([]);
   const [venteStatuts, setVenteStatuts] = useState<Record<number, "en_vente" | "en_attente">>({});
   const [ventesError, setVentesError] = useState<string>();
   const annulation = useAction();
+  const signalementVol = useAction();
   const peutVoirVentes = peutVoir(user, "mes_ventes");
   const peutVendre = user?.role === "super_admin" || user?.permissions?.mes_ventes?.creer === true;
   const peutModifierVente =
@@ -72,6 +74,15 @@ export default function MesVehiculesPage() {
       ]);
     }, "Vente annulée");
     if (ok) setVenteAAnnuler(null);
+  }
+
+  async function signalerVol() {
+    if (!vehiculeAVoler) return;
+    const ok = await signalementVol.run(async () => {
+      await api(vehiculesRoutes.signalerVol(vehiculeAVoler.id), "PATCH");
+      await useMesVehiculesStore.getState().fetchAll({ force: true });
+    }, "Véhicule signalé comme volé");
+    if (ok) setVehiculeAVoler(null);
   }
 
   const ficheDe = (v: Vehicule) => `/proprietaire/espace/vehicules/${v.id}`;
@@ -161,6 +172,13 @@ export default function MesVehiculesPage() {
                     visible: droits?.modifier === true,
                     onClick: () => setModale({ type: "chauffeur", vehicule: v }),
                   },
+                  {
+                    label: "Signaler comme volé",
+                    icon: Siren,
+                    variant: "danger",
+                    visible: !v.est_vole,
+                    onClick: () => setVehiculeAVoler(v),
+                  },
                 ]}
               />
             </div>
@@ -209,6 +227,19 @@ export default function MesVehiculesPage() {
         confirmLabel="Annuler la vente"
         onConfirm={annulerVente}
         onClose={() => setVenteAAnnuler(null)}
+      />
+      <ConfirmDialog
+        open={vehiculeAVoler !== null}
+        title="Signaler comme volé"
+        message={
+          <>
+            Signaler <strong>{vehiculeAVoler?.immatriculation}</strong> comme volé ? Cette action
+            alertera les contrôles sur le terrain.
+          </>
+        }
+        confirmLabel="Signaler le vol"
+        onConfirm={signalerVol}
+        onClose={() => setVehiculeAVoler(null)}
       />
     </div>
   );

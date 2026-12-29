@@ -1,6 +1,7 @@
 "use client";
 
-import { ESPACES, modulesDeLEspace, type Espace } from "@/lib/espaces";
+import { modulesDeLEspace, type Espace } from "@/lib/espaces";
+import { ESPACES_PERMISSIONS, LIBELLES_MODULES } from "@/lib/permissions.config";
 import { ACTIONS, MODULES, actionsDuModule, type Permissions } from "@/types";
 
 type Module = keyof typeof MODULES;
@@ -60,7 +61,7 @@ export default function PermissionsMatrix({
   value,
   onChange,
   disabled,
-  espaces = ESPACES,
+  espaces = ESPACES_PERMISSIONS,
 }: PermissionsMatrixProps) {
   const GROUPES = groupesDe(espaces);
   // Colonnes : seules les actions qui existent dans au moins un module affiché
@@ -137,7 +138,7 @@ export default function PermissionsMatrix({
                   return (
                     <tr key={m}>
                       <td className="font-medium">
-                        {MODULES[m]}
+                        {LIBELLES_MODULES[m] ?? MODULES[m]}
                         {possibles.length === 1 && possibles[0] === "voir" && (
                           <span className="ml-2 text-xs font-normal text-text-muted">
                             lecture seule

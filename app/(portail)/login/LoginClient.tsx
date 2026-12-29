@@ -53,7 +53,7 @@ function LoginFormContent() {
       }
       if (role === "agent_police" || role === "agent_controle_municipal") {
         toast.success("Connexion réussie");
-        router.replace(destinationApresConnexion("/agent/profil"));
+        router.push("/agent/profil");
         return;
       }
       if (role === "super_admin" || role === "administrateur_general") {
@@ -97,7 +97,7 @@ function LoginFormContent() {
       await loginAgent(codeAcces);
       const unite = useAuthStore.getState().unite;
       toast.success(unite ? `Connecté : ${unite.nom}` : "Session agent activée");
-      router.replace(destinationApresConnexion("/"));
+      router.push("/agent/profil");
     } catch (err) {
       if (err instanceof ApiError) {
         const rawMessage = err.donnees?.message;

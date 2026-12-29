@@ -1,19 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Car, ClipboardList, Flame, WifiOff } from "lucide-react";
-import { api } from "@/lib/api";
+import { Car, ClipboardList, Flame, Loader2, WifiOff } from "lucide-react";
+import { api, formatDate, formatDateTime } from "@/lib/api";
 import { controlesRoutes, vehiculesRoutes } from "@/lib/apiRoutes";
-import { formatDateTime } from "@/lib/api";
-import { useAuthStore, useOfflineStore, useVehiculesStore } from "@/stores";
+import { useAuthStore, useOfflineStore } from "@/stores";
 import type { Controle, Vehicule } from "@/types";
 
 const TABS = [
-  { key: "controles", label: "Mes contrôles du jour", icon: <ClipboardList className="size-4" /> },
-  { key: "volee", label: "Véhicules volés", icon: <Flame className="size-4 text-danger" /> },
+  { key: "controles", label: "Contrôles aujourd'hui", icon: ClipboardList },
+  { key: "volee", label: "Véhicules volés", icon: Flame },
 ] as const;
 
 type OngletKey = (typeof TABS)[number]["key"];
+
+const RESULTATS: Record<string, { label: string; badge: string }> = {
+  autorise: { label: "Autorisé", badge: "badge-success" },
+  non_autorise: { label: "Non autorisé", badge: "badge-danger" },
+  a_renouveler: { label: "À renouveler", badge: "badge-warning" },
+  en_verification: { label: "En vérification", badge: "badge-muted" },
+};
 
 export default function AgentProfilPage() {
   const token = useAuthStore((s) => s.token);
@@ -27,6 +33,7 @@ export default function AgentProfilPage() {
   const [error, setError] = useState<string | null>(null);
 
   const aujourdHui = new Date().toISOString().slice(0, 10);
+  const dateLisible = aujourdHui.split("-").reverse().join("/");
 
   useEffect(() => {
     let annule = false;
@@ -36,7 +43,7 @@ export default function AgentProfilPage() {
       try {
         const [controlesRes, vehiculesRes] = await Promise.all([
           api(`${controlesRoutes.list}?date_controle=${encodeURIComponent(aujourdHui)}`),
-          api(`${vehiculesRoutes.list}?est_vole=true`),
+          api(vehiculesRoutes.voles),
         ]);
         if (annule) return;
         setControles(Array.isArray(controlesRes) ? (controlesRes as Controle[]) : []);
@@ -56,7 +63,7 @@ export default function AgentProfilPage() {
     return () => {
       annule = true;
     };
-  }, [onglet]);
+  }, [onglet, aujourdHui]);
 
   if (!hydrated || !token) return null;
 
@@ -64,42 +71,56 @@ export default function AgentProfilPage() {
   const items = estVoile ? vehiculesVoles : controles;
 
   return (
-    <div className="min-h-screen bg-background">
-      {!online && (
-        <div className="bg-surface border-b border-border px-4 py-2">
-          <span className="text-xs text-text-muted">
-            <WifiOff className="size-3.5 inline mr-1" /> Mode hors-ligne
-          </span>
-        </div>
-      )}
-
-      <div className="border-b border-border bg-surface sticky top-0 z-10">
-        <div className="flex overflow-x-auto space-x-1 px-2 pb-1 scrollbar-hide sm:px-4">
+    <>
+      <div className="sticky top-16 z-20 border-b border-border bg-surface/95 backdrop-blur-md">
+        <div
+          role="tablist"
+          aria-label="Sections de l'espace agent"
+          className="mx-auto grid w-full max-w-4xl grid-cols-2"
+        >
           {TABS.map((tab) => {
             const actif = onglet === tab.key;
+            const Icon = tab.icon;
+            const actifStyle =
+              tab.key === "volee"
+                ? "border-danger text-danger"
+                : "border-primary text-primary";
             return (
               <button
                 key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={actif}
                 onClick={() => setOnglet(tab.key)}
-                className={`shrink-0 px-4 py-3 text-sm font-medium transition-colors border-b-2 ${
+                className={`relative flex items-center justify-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold transition-colors ${
                   actif
-                    ? "border-primary text-primary"
-                    : "border-transparent text-text-muted hover:text-text-main hover:bg-surface/50"
+                    ? actifStyle
+                    : "border-transparent text-text-muted hover:bg-background hover:text-text-main"
                 }`}
               >
-                {tab.icon}
-                <span className="ml-1">{tab.label}</span>
+                <Icon
+                  className={`size-4 ${tab.key === "volee" ? "text-danger" : ""}`}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{tab.label}</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="px-4 sm:px-6 py-4">
+      <div className="mx-auto w-full max-w-4xl px-4 py-5 sm:px-6">
+        {!online && (
+          <p className="mb-4 inline-flex items-center gap-1.5 rounded-md border border-accent/40 bg-accent/10 px-3 py-1.5 text-xs font-medium text-text-main">
+            <WifiOff className="size-3.5 text-accent" aria-hidden="true" />
+            Mode hors-ligne — les contrôles seront synchronisés automatiquement.
+          </p>
+        )}
+
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-12">
-            <div className="h-8 w-32 rounded-full bg-border animate-pulse mb-4" />
-            <p className="text-sm text-text-muted">Chargement…</p>
+          <div className="flex flex-col items-center justify-center py-16 text-text-muted">
+            <Loader2 className="mb-3 size-7 animate-spin" aria-hidden="true" />
+            <p className="text-sm">Chargement…</p>
           </div>
         ) : error ? (
           <div className="card mobile-flat p-4 text-center">
@@ -107,91 +128,79 @@ export default function AgentProfilPage() {
           </div>
         ) : (
           <>
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-text-main">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h1 className="text-lg font-bold text-text-main">
                 {estVoile ? "Véhicules signalés volés" : "Contrôles effectués aujourd'hui"}
-              </h2>
-              <p className="text-sm text-text-muted">{aujourdHui}</p>
+              </h1>
+              <span className="badge badge-primary shrink-0">{dateLisible}</span>
             </div>
 
             {items.length === 0 ? (
               <div className="card mobile-flat p-8 text-center">
-                <p className="text-text-muted">
+                <p className="text-sm text-text-muted">
                   {estVoile
                     ? "Aucun véhicule volé signalé pour le moment."
                     : "Aucun contrôle enregistré aujourd'hui."}
                 </p>
               </div>
             ) : (
-              <div className="space-y-3">
+              <ul className="space-y-3">
                 {items.map((item) => {
                   if (estVoile) {
                     const v = item as Vehicule;
                     return (
-                      <div
+                      <li
                         key={v.id}
-                        className="card mobile-flat p-3 border-l-4 border-danger"
+                        className="card mobile-flat flex items-start justify-between gap-3 border-l-4 border-danger p-4"
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0 flex-1">
-                            <p className="font-semibold text-text-main">
-                              {v.immatriculation}
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold text-text-main">{v.immatriculation}</p>
+                          <p className="text-xs text-text-muted">
+                            {[v.marque, v.modele].filter(Boolean).join(" ") ||
+                              "Modèle non renseigné"}
+                          </p>
+                          {v.date_signalement_vol && (
+                            <p className="mt-0.5 text-xs text-text-muted">
+                              Signalé le {formatDate(v.date_signalement_vol)}
                             </p>
-                            <p className="text-xs text-text-muted">
-                              {v.marque ?? ""} {v.modele ?? ""}
-                            </p>
-                            <p className="text-xs text-text-muted">
-                              {v.statut === "immobilise"
-                                ? "Statut : Immobilisé"
-                                : v.statut === "suspendu"
-                                  ? "Statut : Suspendu"
-                                  : `Statut : ${v.statut}`}
-                            </p>
-                          </div>
-                          <span className="badge badge-danger text-xs">
-                            VOLÉ
-                          </span>
+                          )}
                         </div>
-                      </div>
+                        <span className="badge badge-danger shrink-0 text-xs">VOLÉ</span>
+                      </li>
                     );
                   }
+
                   const c = item as Controle;
+                  const resultat = RESULTATS[c.resultat];
                   return (
-                    <div key={c.id} className="card mobile-flat p-3">
+                    <li key={c.id} className="card mobile-flat p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-text-main">
-                            {c.immatriculation ?? `Contrôle n°${c.id}`}
+                          <p className="flex items-center gap-1.5 font-semibold text-text-main">
+                            <Car className="size-4 shrink-0 text-text-muted" aria-hidden="true" />
+                            <span className="truncate">
+                              {c.immatriculation ?? `Contrôle n°${c.id}`}
+                            </span>
                           </p>
-                          <p className="text-xs text-text-muted">
+                          <p className="mt-0.5 text-xs text-text-muted">
                             {c.chauffeur_nom ?? "Chauffeur non renseigné"}
                           </p>
                           <p className="text-xs text-text-muted">
                             {formatDateTime(c.date_controle)}
                           </p>
                         </div>
-                        <span className={`text-xs font-medium px-2 py-1 rounded-md ${
-                          c.resultat === "autorise"
-                            ? "bg-success/10 text-success"
-                            : c.resultat === "non_autorise"
-                              ? "bg-danger/10 text-danger"
-                              : "bg-warning/10 text-warning"
-                        }`}>
-                          {c.resultat === "autorise"
-                            ? "Autorisé"
-                            : c.resultat === "non_autorise"
-                              ? "Non autorisé"
-                              : "À renouveler"}
+                        <span className={`badge shrink-0 ${resultat?.badge ?? "badge-muted"}`}>
+                          {resultat?.label ?? c.resultat}
                         </span>
                       </div>
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             )}
           </>
         )}
       </div>
-    </div>
+    </>
   );
 }

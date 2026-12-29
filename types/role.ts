@@ -1,4 +1,4 @@
-/* Exemple : { users: { voir: true, creer: false } } */
+﻿/* Exemple : { users: { voir: true, creer: false } } */
 export type Permissions = Record<string, Record<string, boolean>>;
 
 export type Role = {
@@ -22,6 +22,7 @@ export const MODULES = {
   proprietaires: "Propriétaires",
   chauffeurs: "Chauffeurs",
   vehicules: "Véhicules",
+  vehicules_voles: "Véhicules volés",
   documents: "Documents",
   qr_codes: "QR codes",
   controles: "Contrôles",
@@ -41,6 +42,10 @@ export const MODULES = {
   ventes_vehicules: "Ventes de véhicules (mairie)",
   alertes: "Alertes et notifications",
   mes_alertes: "Lecture des alertes",
+  // Espace chauffeur
+  mon_profil: "Mon profil",
+  mon_vehicule: "Mon véhicule",
+  mes_documents_chauffeur: "Mes documents",
 };
 
 /** Modules de l'espace propriétaire : accordés au rôle `proprietaire`, pas à la mairie. */
@@ -51,12 +56,19 @@ export const MODULES_ESPACE_PROPRIETAIRE: string[] = [
   "mes_ventes",
 ];
 
+/** Modules de l'espace chauffeur. */
+export const MODULES_ESPACE_CHAUFFEUR: string[] = ["mon_profil", "mon_vehicule", "mes_documents_chauffeur"];
+
+/** Modules de l'espace terrain : accordés aux agents de contrôle (police). */
+export const MODULES_ESPACE_TERRAIN: string[] = ["controles", "vehicules", "vehicules_voles", "qr_codes"];
+
 export const ACTIONS = {
   voir: "Voir",
   creer: "Créer",
   modifier: "Modifier",
   supprimer: "Supprimer",
   blacklister: "Liste noire",
+  signaler_vol: "Signaler un vol",
   valider: "Valider",
   traiter: "Traiter",
   gerer: "Gérer",
@@ -71,8 +83,14 @@ const ACTIONS_DE_BASE: ActionCode[] = ["voir", "creer", "modifier", "supprimer"]
 const ACTIONS_SPECIFIQUES: Partial<Record<ModuleCode, ActionCode[]>> = {
   // Lecture seule
   journal: ["voir"],
+  mon_profil: ["voir"],
+  mon_vehicule: ["voir"],
+  mes_documents_chauffeur: ["voir"],
   // Mise sur liste noire / retrait (`chauffeurs.blacklister`)
   chauffeurs: [...ACTIONS_DE_BASE, "blacklister"],
+  // Recherche / signalement de vol depuis l'espace terrain
+  vehicules: [...ACTIONS_DE_BASE, "signaler_vol"],
+  vehicules_voles: ["voir"],
   // Le propriétaire ne supprime pas un véhicule : la mairie le radie
   mes_vehicules: ["voir", "creer", "modifier"],
   // Le propriétaire peut consulter et envoyer des pièces, mais pas les valider ni les supprimer.
@@ -92,7 +110,7 @@ const totalDe = (modules: string[]) => modules.reduce((n, m) => n + actionsDuMod
 
 /** Nombre total de permissions possibles dans l'administration. */
 export const TOTAL_PERMISSIONS = totalDe(
-  Object.keys(MODULES).filter((m) => !MODULES_ESPACE_PROPRIETAIRE.includes(m)),
+  Object.keys(MODULES).filter((m) => !MODULES_ESPACE_PROPRIETAIRE.includes(m) && !MODULES_ESPACE_CHAUFFEUR.includes(m)),
 );
 
 /** Nombre total de permissions possibles dans l'espace propriétaire. */

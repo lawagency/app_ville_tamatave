@@ -15,6 +15,7 @@ const getPortalServerSnapshot = () => null;
 function profilHref(role?: string) {
   if (role === "proprietaire") return "/proprietaire/espace";
   if (role === "chauffeur") return "/chauffeur/espace";
+  if (role === "agent_police" || role === "agent_controle_municipal") return "/agent/profil";
   if (role) return "/admin/espaces";
   return "/login";
 }
@@ -42,6 +43,8 @@ export default function BottomNavigation() {
     }`;
 
   if (!portalTarget) return null;
+  // L'espace agent dispose de sa propre navigation plein écran.
+  if (pathname.startsWith("/agent")) return null;
 
   return createPortal(
     <>

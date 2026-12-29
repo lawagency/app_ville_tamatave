@@ -8,6 +8,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Siren,
   Trash2,
   UserCog,
   UserMinus,
@@ -24,20 +25,21 @@ import {
   ChangerStatutVehiculeModal,
 } from "@/components/vehicules/VehiculeModals";
 import { api } from "@/lib/api";
-import { peutVoir } from "@/lib/espaces";
+import { peutFaire, peutVoir } from "@/lib/espaces";
 import { chargerVentes, ventesActivesParVehicule } from "@/lib/ventesVehicules";
 import { vehiculesRoutes, ventesVehiculesRoutes } from "@/lib/apiRoutes";
 import { useAction } from "@/lib/useAction";
 import type { Vehicule } from "@/types";
 import { useAuthStore, useVehiculesStore } from "@/stores";
 
-type Filtre = "tous" | "en_regle" | "a_verifier" | "bloques";
+type Filtre = "tous" | "en_regle" | "a_verifier" | "bloques" | "voles";
 
 const FILTRES: Record<Filtre, (v: Vehicule) => boolean> = {
   tous: () => true,
   en_regle: (v) => v.statut === "en_regle",
   a_verifier: (v) => v.statut === "en_attente_verification" || v.statut === "dossier_incomplet",
   bloques: (v) => ["immobilise", "suspendu", "radie"].includes(v.statut),
+  voles: (v) => v.est_vole,
 };
 
 type Modale =
@@ -52,6 +54,7 @@ export default function VehiculesPage() {
   const vehicules = useVehiculesStore();
   const voitVehicules = peutVoir(user, "vehicules");
   const voitVentes = peutVoir(user, "ventes_vehicules");
+  const peutSignalerVol = peutFaire(user, "vehicules", "signaler_vol");
   const [section, setSection] = useState<"vehicules" | "ventes">(
     voitVehicules ? "vehicules" : "ventes",
   );
@@ -113,6 +116,13 @@ export default function VehiculesPage() {
       await api(vehiculesRoutes.chauffeur(v.id), "DELETE");
       await vehicules.fetchAll({ force: true });
     }, `${v.immatriculation} n'a plus de chauffeur`);
+  }
+
+  function signalerVol(v: Vehicule) {
+    return action.run(async () => {
+      await api(vehiculesRoutes.signalerVol(v.id), "PATCH");
+      await vehicules.fetchAll({ force: true });
+    }, `${v.immatriculation} signalé comme volé`);
   }
 
   async function onDelete() {
@@ -198,6 +208,7 @@ export default function VehiculesPage() {
                       tone: "warning",
                     },
                     { key: "bloques", label: "Bloqués", count: compte("bloques"), tone: "danger" },
+                    { key: "voles", label: "Véhicules volés", count: compte("voles"), tone: "danger" },
                   ]}
                 />
                 <div className="relative w-full max-w-md">
@@ -245,6 +256,13 @@ export default function VehiculesPage() {
                     label: "Changer le statut",
                     icon: ArrowRightLeft,
                     onClick: () => setModale({ type: "statut", vehicule: v }),
+                  },
+                  {
+                    label: "Signaler comme volé",
+                    icon: Siren,
+                    variant: "danger",
+                    visible: peutSignalerVol && !v.est_vole,
+                    onClick: () => signalerVol(v),
                   },
                   {
                     label: "Supprimer",

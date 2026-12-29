@@ -1,4 +1,5 @@
-import { ESPACES, modulesDeLEspace, type Espace } from "@/lib/espaces";
+﻿import { modulesDeLEspace, type Espace } from "@/lib/espaces";
+import { ESPACES_PERMISSIONS, LIBELLES_MODULES } from "@/lib/permissions.config";
 import { ACTIONS, MODULES, type Permissions } from "@/types";
 
 type Module = keyof typeof MODULES;
@@ -7,7 +8,7 @@ type Action = keyof typeof ACTIONS;
 /** Lecture seule : par espace, puis par module, les actions accordées. */
 export default function PermissionsSummary({
   permissions,
-  espaces = ESPACES,
+  espaces = ESPACES_PERMISSIONS,
 }: {
   permissions: Permissions;
   /** Espaces affichés ; par défaut ceux de l'administration. */
@@ -37,7 +38,7 @@ export default function PermissionsSummary({
                 );
                 return (
                   <li key={m} className="flex flex-wrap items-center gap-2 px-3 py-2">
-                    <span className="w-28 text-sm font-medium">{MODULES[m]}</span>
+                    <span className="w-28 text-sm font-medium">{LIBELLES_MODULES[m] ?? MODULES[m]}</span>
                     {accordees.length === 0 ? (
                       <span className="text-xs text-text-muted">—</span>
                     ) : (

@@ -45,6 +45,7 @@ export type Vehicule = {
   est_a_vendre: boolean;
   est_vendu: boolean;
   est_vole: boolean;
+  date_signalement_vol: string | null;
   date_enregistrement: string;
   /** Propriétaire actuel (jointure proprietaires). */
   proprietaire_actuel_id: number | null;

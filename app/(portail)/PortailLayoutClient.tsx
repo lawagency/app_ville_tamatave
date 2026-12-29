@@ -13,7 +13,7 @@ function espaceParDefaut(role?: string | null) {
   if (role === "proprietaire") return { href: "/proprietaire/espace", label: "Mon espace" };
   if (role === "chauffeur") return { href: "/chauffeur/espace", label: "Mon espace" };
   if (role === "agent_police" || role === "agent_controle_municipal") {
-    return { href: "/admin/espaces", label: "Profil Agent" };
+    return { href: "/agent/profil", label: "Espace Agent" };
   }
   if (role) return { href: "/admin/espaces", label: "Espace admin" };
   return null;
@@ -30,6 +30,8 @@ export default function PortailLayoutClient({ children }: { children: React.Reac
   const pendingCount = useOfflineStore((s) => s.pendingCount);
   const syncing = useOfflineStore((s) => s.syncing);
   const isLoginPage = pathname === "/login";
+  // L'espace agent possède son propre habillage plein écran : on masque le portail.
+  const isAgentPage = pathname.startsWith("/agent");
 
   useEffect(() => {
     useAuthStore.persist.rehydrate();
@@ -67,106 +69,103 @@ export default function PortailLayoutClient({ children }: { children: React.Reac
 
   const espace = espaceParDefaut(user?.role);
 
+  const masquerChrome = isLoginPage || isAgentPage;
+
   return (
     <div className="flex min-h-screen flex-1 flex-col overflow-x-clip bg-background">
-      {!isLoginPage && (
-        <div className="hidden lg:block">
-          <PublicHeader
+      <div className={masquerChrome ? "hidden" : "hidden lg:block"} suppressHydrationWarning>
+        <PublicHeader
           homeHref="/"
           subtitle="Portail des Transports Urbains"
           nav={
             <>
-            <Link
-              href="/"
-              className={`inline-flex items-center border-b-2 px-1 py-2 text-sm font-semibold uppercase tracking-wide transition-colors hover:text-primary ${
-                pathname === "/"
-                  ? "border-primary text-primary"
-                  : "border-transparent text-text-main"
-              }`}
-            >
-              Accueil
-            </Link>
-            <Link
-              href="/recherche"
-              className={`inline-flex items-center border-b-2 px-1 py-2 text-sm font-semibold uppercase tracking-wide transition-colors hover:text-primary ${
-                pathname.startsWith("/recherche")
-                  ? "border-primary text-primary"
-                  : "border-transparent text-text-main"
-              }`}
-            >
-              Recherche
-            </Link>
+              <Link
+                href="/"
+                className={`inline-flex items-center border-b-2 px-1 py-2 text-sm font-semibold uppercase tracking-wide transition-colors hover:text-primary ${
+                  pathname === "/"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-text-main"
+                }`}
+              >
+                Accueil
+              </Link>
+              <Link
+                href="/recherche"
+                className={`inline-flex items-center border-b-2 px-1 py-2 text-sm font-semibold uppercase tracking-wide transition-colors hover:text-primary ${
+                  pathname.startsWith("/recherche")
+                    ? "border-primary text-primary"
+                    : "border-transparent text-text-main"
+                }`}
+              >
+                Recherche
+              </Link>
             </>
           }
           actions={
             <div className="flex items-center gap-2">
-            {!online && (
-              <span className="badge badge-warning inline-flex items-center gap-1">
-                <WifiOff className="size-3.5" />
-                Mode Hors-ligne
-              </span>
-            )}
+              {!online && (
+                <span className="badge badge-warning inline-flex items-center gap-1">
+                  <WifiOff className="size-3.5" />
+                  Mode Hors-ligne
+                </span>
+              )}
 
-            {online && pendingCount > 0 && token && (
-              <button
-                type="button"
-                onClick={() => void useOfflineStore.getState().syncNow()}
-                disabled={syncing}
-                className="btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1 text-xs"
-                title="Synchroniser les contrôles en attente"
-              >
-                <RefreshCw className={`size-3.5 ${syncing ? "animate-spin" : ""}`} />
-                {pendingCount} en attente
-              </button>
-            )}
+              {online && pendingCount > 0 && token && (
+                <button
+                  type="button"
+                  onClick={() => void useOfflineStore.getState().syncNow()}
+                  disabled={syncing}
+                  className="btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1 text-xs"
+                  title="Synchroniser les contrôles en attente"
+                >
+                  <RefreshCw className={`size-3.5 ${syncing ? "animate-spin" : ""}`} />
+                  {pendingCount} en attente
+                </button>
+              )}
 
-            {hydrated &&
-              (token && user ? (
-                <div className="flex items-center gap-2">
-                  {unite && (
-                    <span className="badge badge-primary hidden items-center gap-1 sm:inline-flex">
-                      <Shield className="size-3.5" />
-                      {unite.nom}
-                    </span>
-                  )}
-                  {espace && (
-                    <Link href={espace.href} className="btn-primary px-6 py-2 text-sm">
-                      {espace.label}
-                    </Link>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => useAuthStore.getState().logout()}
-                    className="icon-btn"
-                    title="Se déconnecter"
-                    aria-label="Se déconnecter"
-                  >
-                    <LogOut className="size-4" />
-                  </button>
-                </div>
-              ) : (
-                <Link href="/login" className="btn-primary px-6 py-2 text-sm">
-                  Connexion
-                </Link>
-              ))}
+              {hydrated &&
+                (token && user ? (
+                  <div className="flex items-center gap-2">
+                    {unite && (
+                      <span className="badge badge-primary hidden items-center gap-1 sm:inline-flex">
+                        <Shield className="size-3.5" />
+                        {unite.nom}
+                      </span>
+                    )}
+                    {espace && (
+                      <Link href={espace.href} className="btn-primary px-6 py-2 text-sm">
+                        {espace.label}
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => useAuthStore.getState().logout()}
+                      className="icon-btn"
+                      title="Se déconnecter"
+                      aria-label="Se déconnecter"
+                    >
+                      <LogOut className="size-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <Link href="/login" className="btn-primary px-6 py-2 text-sm">
+                    Connexion
+                  </Link>
+                ))}
             </div>
           }
-          />
-        </div>
-      )}
+        />
+      </div>
 
       <main
-        className={`flex flex-1 flex-col ${
-          isLoginPage ? "min-h-screen pb-20 lg:pb-0" : "pb-20 lg:pb-0"
-        }`}
+        className={`flex flex-1 flex-col ${masquerChrome ? "min-h-screen pb-0" : "pb-20 lg:pb-0"}`}
+        suppressHydrationWarning
       >
         {children}
       </main>
-      {!isLoginPage && (
-        <div className="hidden lg:block">
-          <PortailFooter />
-        </div>
-      )}
+      <div className={masquerChrome ? "hidden" : "hidden lg:block"} suppressHydrationWarning>
+        <PortailFooter />
+      </div>
       <Toaster />
     </div>
   );

@@ -20,6 +20,7 @@ import {
   Bell,
   type LucideIcon,
 } from "lucide-react";
+import { ESPACE_CHAUFFEUR } from "@/lib/permissions.config";
 import { useAuthStore } from "@/stores";
 import type { Permissions, SessionUser } from "@/types";
 
@@ -41,7 +42,7 @@ export type NavLink = {
 export const modulesDuLien = (l: NavLink) => (l.module ? [l.module, ...(l.sousModules ?? [])] : []);
 
 export type Espace = {
-  id: "gestion" | "administration" | "proprietaire";
+  id: "gestion" | "administration" | "proprietaire" | "terrain" | "chauffeur";
   titre: string;
   description: string;
   icon: LucideIcon;
@@ -213,6 +214,53 @@ export const ESPACE_PROPRIETAIRE: Espace = {
   ],
 };
 
+/**
+ * Espace terrain : modules utilisés par les agents sur le terrain (page Rôles).
+ * Comme l'espace propriétaire, il n'apparaît pas dans la navigation de l'administration.
+ */
+export const ESPACE_TERRAIN: Espace = {
+  id: "terrain",
+  titre: "Espace terrain",
+  description: "Contrôles, recherche de véhicules et signalements effectués sur le terrain.",
+  icon: ShieldCheck,
+  couleur: {
+    tuile: "bg-terrain text-on-terrain",
+    douce: "bg-terrain/10 text-terrain",
+    texte: "text-terrain",
+    survol: "hover:border-terrain",
+  },
+  links: [
+    {
+      href: "/admin/controles",
+      label: "Contrôles",
+      icon: ClipboardCheck,
+      module: "controles",
+      masquerNavigation: true,
+    },
+    {
+      href: "/admin/vehicules",
+      label: "Véhicules (Recherche / Signalement)",
+      icon: Car,
+      module: "vehicules",
+      masquerNavigation: true,
+    },
+    {
+      href: "/admin/vehicules",
+      label: "Véhicules volés",
+      icon: Siren,
+      module: "vehicules_voles",
+      masquerNavigation: true,
+    },
+    {
+      href: "/admin/qr-codes",
+      label: "QR codes",
+      icon: QrCode,
+      module: "qr_codes",
+      masquerNavigation: true,
+    },
+  ],
+};
+
 export function peutFaire(user: SessionUser | null, module: string, action: string) {
   if (!user) return false;
   if (user.role === "super_admin") return true;
@@ -235,9 +283,24 @@ export function espacesDe(user: SessionUser | null): Espace[] {
 /** Modules de permission d'un espace, dans l'ordre du menu. */
 export const modulesDeLEspace = (espace: Espace) => espace.links.flatMap(modulesDuLien);
 
+const MODULES_TERRAIN = new Set(["controles", "vehicules", "vehicules_voles", "qr_codes"]);
+
 /** Espaces ouverts par un jeu de permissions (au moins un module de l'espace en `voir`). */
 export function espacesDesPermissions(permissions: Permissions | undefined) {
-  return ESPACES.filter((e) => modulesDeLEspace(e).some((m) => permissions?.[m]?.voir));
+  const ouverts = ESPACES.filter((e) => {
+    const modules = modulesDeLEspace(e).filter((m) => !(e.id === "gestion" && MODULES_TERRAIN.has(m)));
+    return modules.some((m) => permissions?.[m]?.voir);
+  });
+  if (modulesDeLEspace(ESPACE_TERRAIN).some((m) => permissions?.[m]?.voir)) {
+    ouverts.push(ESPACE_TERRAIN);
+  }
+  if (modulesDeLEspace(ESPACE_PROPRIETAIRE).some((m) => permissions?.[m]?.voir)) {
+    ouverts.push(ESPACE_PROPRIETAIRE);
+  }
+  if (modulesDeLEspace(ESPACE_CHAUFFEUR).some((m) => permissions?.[m]?.voir)) {
+    ouverts.push(ESPACE_CHAUFFEUR);
+  }
+  return ouverts;
 }
 
 export function accueilDe(espace: Espace) {

@@ -14,6 +14,9 @@
   --color-text-muted: #64748b; /* Texte secondaire */
   --color-danger: #dc2626; /* Erreurs */
   --color-border: #e2e8f0; /* Bordures */
+  /* Espace terrain (contrôles de terrain, QR codes) */
+  --color-terrain: #6d28d9; /* Violet terrain */
+  --color-on-terrain: #ffffff;
   /* Texte posé sur le jaune or : foncé dans les deux thèmes */
   --color-on-accent: #1e293b;
 
@@ -66,6 +69,8 @@
   --color-text-muted: #94a3b8;
   --color-danger: #f05252;
   --color-border: #26334a;
+  --color-terrain: #c4b5fd;
+  --color-on-terrain: #1e293b;
 }
 
 @layer base {

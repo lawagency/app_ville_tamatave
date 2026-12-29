@@ -20,6 +20,7 @@ import {
   Phone,
   ShieldCheck,
   Signature,
+  Siren,
   Tag,
   UserCog,
   UserMinus,
@@ -43,7 +44,7 @@ import { Avatar, DataTable, StatusDot } from "@/components/ui";
 import { api, fichierUrl, formatDate } from "@/lib/api";
 import { vehiculesRoutes, documentsRoutes } from "@/lib/apiRoutes";
 import { afficherTelephone } from "@/lib/formats";
-import { peutVoir } from "@/lib/espaces";
+import { peutFaire, peutVoir } from "@/lib/espaces";
 import { useAction } from "@/lib/useAction";
 import {
   AUTORISATIONS_CIRCULATION,
@@ -175,6 +176,7 @@ export default function FicheVehicule({
       ? s.user?.role === "super_admin" || s.user?.permissions?.vehicules?.modifier === true
       : s.user?.permissions?.mes_vehicules?.modifier === true,
   );
+  const peutSignalerVol = useAuthStore((s) => peutFaire(s.user, "vehicules", "signaler_vol"));
 
   const demande = searchParams.get("onglet");
   const onglet: Onglet =
@@ -249,6 +251,13 @@ export default function FicheVehicule({
       apres(await api<Vehicule>(`${chemin}/${id}/chauffeur`, "DELETE"));
       await store.getState().fetchAll({ force: true });
     }, "Le véhicule n'a plus de chauffeur");
+  }
+
+  function signalerVol() {
+    return action.run(async () => {
+      apres(await api<Vehicule>(vehiculesRoutes.signalerVol(id), "PATCH"));
+      await store.getState().fetchAll({ force: true });
+    }, "Véhicule signalé comme volé");
   }
 
   if (erreur) {
@@ -343,6 +352,16 @@ export default function FicheVehicule({
                 </select>
               </>
             )}
+            {(mairie ? peutSignalerVol : peutModifier) && !fiche.est_vole && (
+              <button
+                onClick={signalerVol}
+                disabled={action.pending}
+                className="btn-ghost inline-flex items-center gap-2 text-danger"
+              >
+                <Siren className="size-4" />
+                Signaler comme volé
+              </button>
+            )}
             {peutModifier && (
               <button
                 onClick={() => setModale("formulaire")}
@@ -358,7 +377,10 @@ export default function FicheVehicule({
         {/* Résumé : statut, autorisation, propriétaire, chauffeur */}
         <dl className="grid gap-6 border-t border-border px-6 py-4 sm:grid-cols-2 lg:grid-cols-4">
           <Resume label="Statut">
-            <BadgeStatut statut={fiche.statut} />
+            <div className="flex flex-wrap items-center gap-2">
+              <BadgeStatut statut={fiche.statut} />
+              {fiche.est_vole && <BadgeTon label="Volé" tone="danger" icon={Siren} />}
+            </div>
           </Resume>
           <Resume label="Autorisation de circuler">
             {mairie && peutModifier ? (
