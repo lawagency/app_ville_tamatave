@@ -105,6 +105,8 @@ export const chauffeursRoutes = {
 // src/controles/controles.controller.ts
 export const controlesRoutes = {
   list: '/controles', // GET, POST
+  // Espace du propriétaire (ses contrôles)
+  mesControles: '/controles/mes-controles', // GET
   sync: '/controles/sync', // POST
   detail: (id: number | string) => `/controles/${id}`, // GET, PATCH, DELETE
 };
