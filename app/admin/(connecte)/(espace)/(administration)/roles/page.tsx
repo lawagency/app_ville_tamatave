@@ -17,6 +17,16 @@ import {
   RowActions,
   StatusDot,
 } from "@/components/ui";
+import { readForm } from "@/lib/api";
+import { ESPACE_PROPRIETAIRE, ESPACES, espacesDesPermissions, peutVoir } from "@/lib/espaces";
+import { useAction } from "@/lib/useAction";
+import {
+  TOTAL_PERMISSIONS,
+  TOTAL_PERMISSIONS_PROPRIETAIRE,
+  type Permissions,
+  type Role,
+} from "@/types";
+import { useAuthStore, useRolesStore, useUsersStore } from "@/stores";
 
 const SUPER_ADMIN = "super_admin";
 // Profil réservé à l'espace propriétaire : aucune permission d'administration

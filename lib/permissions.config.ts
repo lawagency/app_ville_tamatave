@@ -1,28 +1,18 @@
-﻿import { ESPACES, ESPACE_PROPRIETAIRE, ESPACE_TERRAIN, type Espace } from "@/lib/espaces";
+﻿import {
+  ESPACES,
+  ESPACE_CHAUFFEUR,
+  ESPACE_PROPRIETAIRE,
+  ESPACE_TERRAIN,
+  type Espace,
+} from "@/lib/espaces.base";
+
+export { ESPACE_CHAUFFEUR } from "@/lib/espaces.base";
 
 /**
  * Groupes affichés dans la matrice des permissions (page Rôles).
  * 100% paramétrable côté front : on regroupe les modules par "Espace".
  * NB: la structure réelle des droits reste le JSONB `permissions` renvoyé par l'API.
  */
-
-export const ESPACE_CHAUFFEUR: Espace = {
-  id: "chauffeur" as Espace["id"],
-  titre: "Espace chauffeur",
-  description: "Ce que le chauffeur consulte depuis son espace.",
-  icon: ESPACE_PROPRIETAIRE.icon,
-  couleur: {
-    tuile: "bg-secondary text-white",
-    douce: "bg-secondary/10 text-secondary",
-    texte: "text-secondary",
-    survol: "hover:border-secondary",
-  },
-  links: [
-    { href: "/chauffeur/espace/profil", label: "Mon profil", icon: ESPACE_PROPRIETAIRE.icon, module: "mon_profil", masquerNavigation: true },
-    { href: "/chauffeur/espace/vehicule", label: "Mon véhicule", icon: ESPACE_PROPRIETAIRE.icon, module: "mon_vehicule", masquerNavigation: true },
-    { href: "/chauffeur/espace/documents", label: "Mes documents", icon: ESPACE_PROPRIETAIRE.icon, module: "mes_documents_chauffeur", masquerNavigation: true },
-  ],
-};
 
 const baseAdmin = ESPACES.find((e) => e.id === "administration")!;
 const ADMINISTRATION: Espace = {

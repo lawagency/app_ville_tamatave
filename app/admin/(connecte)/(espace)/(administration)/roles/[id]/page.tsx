@@ -5,6 +5,7 @@ import { ArrowLeft, Home, IdCard, Lock, ShieldCheck, Users } from "lucide-react"
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
+  ActifDot,
   CellTitle,
   DetailPanel,
   PageHeader,
@@ -16,9 +17,9 @@ import {
   ESPACE_CHAUFFEUR,
   ESPACE_PROPRIETAIRE,
   ESPACE_TERRAIN,
-  ESPACES_PERMISSIONS,
   espacesDesPermissions,
 } from "@/lib/espaces";
+import { ESPACES_PERMISSIONS } from "@/lib/permissions.config";
 import { TOTAL_PERMISSIONS, TOTAL_PERMISSIONS_PROPRIETAIRE, type Permissions, type Role } from "@/types";
 import { useAuthStore, useRolesStore, useUsersStore } from "@/stores";
 import PermissionsSummary from "@/components/roles/PermissionsSummary";
@@ -98,7 +99,6 @@ export default function RoleDetailPage() {
       <div className="grid gap-6 lg:grid-cols-4">
         <DetailPanel
           title="Informations"
-          icon={IdCard}
           items={[
             { label: "Code", value: <code>{role.code}</code> },
             { label: "Nom", value: role.nom },
@@ -123,7 +123,6 @@ export default function RoleDetailPage() {
         <div className="lg:col-span-3 space-y-6">
           <DetailPanel
             title="Espace(s) d'accès"
-            icon={isSuperAdmin ? ShieldCheck : Home}
             items={[
               {
                 label: "Type",
@@ -177,7 +176,6 @@ export default function RoleDetailPage() {
 
           <DetailPanel
             title="Permissions accordées"
-            icon={ShieldCheck}
             items={[
               {
                 label: "Détails",
