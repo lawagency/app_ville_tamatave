@@ -14,9 +14,11 @@
   --color-text-muted: #64748b; /* Texte secondaire */
   --color-danger: #dc2626; /* Erreurs */
   --color-border: #e2e8f0; /* Bordures */
+
   /* Espace terrain (contrôles de terrain, QR codes) */
   --color-terrain: #6d28d9; /* Violet terrain */
   --color-on-terrain: #ffffff;
+  
   /* Texte posé sur le jaune or : foncé dans les deux thèmes */
   --color-on-accent: #1e293b;
 
@@ -54,9 +56,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Mode sombre : mêmes noms de couleurs, valeurs adaptées. Le bleu est éclairci pour rester
- * lisible en texte sur fond sombre tout en portant du texte blanc sur les boutons.
+  Mode sombre : mêmes noms de couleurs, valeurs adaptées. Le bleu est éclairci pour rester
+  lisible en texte sur fond sombre tout en portant du texte blanc sur les boutons.
+
  */
+
 .dark {
   color-scheme: dark;
   --color-primary: #3d7fcf;

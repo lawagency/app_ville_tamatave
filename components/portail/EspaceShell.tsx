@@ -11,6 +11,7 @@ import { peutVoir } from "@/lib/espaces";
 import NotificationsPanel from "@/components/layout/NotificationsPanel";
 import { activerSonAlertes } from "@/stores/toastStore";
 import { useAlertesStore, useAuthStore, useUiStore } from "@/stores";
+import AvatarMenu from "./AvatarMenu";
 import type { Portail } from "./portails";
 
 export type LienEspace = {
@@ -25,12 +26,19 @@ export type LienEspace = {
 type Props = {
   portail: Portail;
   liens: LienEspace[];
-  /** Fiche de l'utilisateur connecté, chargée par l'espace (identifiant et photo). */
-  fiche: { identifiant: string; photo_chemin: string | null } | null;
+  /** Fiche de l'utilisateur connecté, chargée par l'espace (nom, identifiant et photo). */
+  fiche: {
+    identifiant: string;
+    photo_chemin: string | null;
+    nom: string;
+    prenom: string;
+  } | null;
   /** Charge la fiche une fois l'accès vérifié. */
   charger: () => void;
   /** Vide la fiche à la déconnexion. */
   vider: () => void;
+  /** Barre du haut : avatar seul ouvrant le menu du compte (sinon nom + avatar + déconnexion). */
+  menuAvatar?: boolean;
   children: React.ReactNode;
 };
 
@@ -119,7 +127,15 @@ function Sidebar({
  * Cadre d'un espace connecté (propriétaire, chauffeur) : accès réservé au rôle du portail,
  * menu latéral, barre du haut, fiche chargée une fois et permissions relues.
  */
-export default function EspaceShell({ portail, liens, fiche, charger, vider, children }: Props) {
+export default function EspaceShell({
+  portail,
+  liens,
+  fiche,
+  charger,
+  vider,
+  menuAvatar = false,
+  children,
+}: Props) {
   const router = useRouter();
   const hydrated = useAuthStore((s) => s.hydrated);
   const user = useAuthStore((s) => s.user);
@@ -172,7 +188,9 @@ export default function EspaceShell({ portail, liens, fiche, charger, vider, chi
 
   if (!hydrated || !autorise) return null;
 
-  const nom = `${user.prenom} ${user.nom}`;
+  const nom = fiche
+    ? `${fiche.prenom} ${fiche.nom.toUpperCase()}`
+    : `${user.prenom} ${user.nom}`;
 
   function logout() {
     useAuthStore.getState().logout();
@@ -252,21 +270,33 @@ export default function EspaceShell({ portail, liens, fiche, charger, vider, chi
             </button>
           )}
           <ThemeToggle className="icon-btn ml-auto" />
-          <Link
-            href={`${portail.base}/espace/profil`}
-            className="flex items-center gap-3 rounded-md px-2 py-1 transition-colors hover:bg-surface"
-          >
-            <span className="hidden text-right leading-tight sm:block">
-              <span className="block text-sm font-semibold">{nom}</span>
-              <span className="block text-xs capitalize text-text-muted">
-                {fiche?.identifiant ?? portail.qui}
-              </span>
-            </span>
-            <Avatar label={nom} photo={fichierUrl(fiche?.photo_chemin)} />
-          </Link>
-          <button onClick={logout} className="icon-btn lg:hidden" aria-label="Déconnexion">
-            <LogOut className="size-5" />
-          </button>
+          {menuAvatar ? (
+            <AvatarMenu
+              nom={nom}
+              identifiant={fiche?.identifiant ?? ""}
+              photo={fichierUrl(fiche?.photo_chemin)}
+              profilHref={`${portail.base}/espace/profil`}
+              onLogout={logout}
+            />
+          ) : (
+            <>
+              <Link
+                href={`${portail.base}/espace/profil`}
+                className="flex items-center gap-3 rounded-md px-2 py-1 transition-colors hover:bg-surface"
+              >
+                <span className="hidden text-right leading-tight sm:block">
+                  <span className="block text-sm font-semibold">{nom}</span>
+                  <span className="block text-xs capitalize text-text-muted">
+                    {fiche?.identifiant ?? portail.qui}
+                  </span>
+                </span>
+                <Avatar label={nom} photo={fichierUrl(fiche?.photo_chemin)} />
+              </Link>
+              <button onClick={logout} className="icon-btn lg:hidden" aria-label="Déconnexion">
+                <LogOut className="size-5" />
+              </button>
+            </>
+          )}
         </header>
         <main className="flex-1 px-6 py-8 lg:px-10">{children}</main>
       </div>

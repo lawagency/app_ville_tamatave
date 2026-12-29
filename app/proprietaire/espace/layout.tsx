@@ -27,6 +27,7 @@ export default function EspaceLayout({ children }: { children: React.ReactNode }
       fiche={fiche}
       charger={charger}
       vider={vider}
+      menuAvatar
     >
       {children}
     </EspaceShell>
