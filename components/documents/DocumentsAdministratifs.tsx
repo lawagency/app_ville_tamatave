@@ -147,7 +147,7 @@ export default function DocumentsAdministratifs({
 
   return (
     <>
-      <section className="card mobile-flat min-w-0 p-0">
+      <section className="card mobile-flat w-full min-w-0 p-0">
         <div className="flex items-center gap-2.5 sm:border-b sm:border-border sm:px-6 sm:py-4">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-primary/10 text-primary">
             <FileCheck2 className="size-4" />

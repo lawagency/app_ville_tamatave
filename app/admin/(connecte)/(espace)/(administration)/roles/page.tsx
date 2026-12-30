@@ -249,6 +249,7 @@ export default function RolesPage() {
 
       <FormModal
         size="lg"
+        defilement="zones"
         open={formOpen}
         title={editing ? "Modifier le rôle" : "Nouveau rôle"}
         subtitle={editing?.nom ?? "Cochez un espace pour tout lui accorder, puis affinez."}
@@ -300,19 +301,23 @@ export default function RolesPage() {
           </label>
         </FormSection>
 
-        <FormSection title="Espaces et permissions" icon={ShieldCheck} columns={1}>
+        <section className="min-w-0">
+          <h2 className="card-title mb-4 flex items-center gap-2">
+            <ShieldCheck className="size-4 text-primary" />
+            Espaces et permissions
+          </h2>
           {isSuperAdmin ? (
             <p className="alert-info">
               Le super administrateur a accès à tous les modules, ses permissions ne sont pas
               modifiables.
             </p>
           ) : (
-            <>
+            <div className="min-w-0 space-y-4">
               {isProprietaire && <p className="alert-info">{TEXTE_PROPRIETAIRE}</p>}
               <PermissionsMatrix value={permissions} onChange={setPermissions} />
-            </>
+            </div>
           )}
-        </FormSection>
+        </section>
       </FormModal>
 
       <ConfirmDialog

@@ -83,16 +83,16 @@ export default function PermissionsMatrix({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="w-full min-w-0 space-y-4">
       {GROUPES.map(({ espace, modules }) => {
         const Icon = espace.icon;
         const total = modules.reduce((n, m) => n + actionsDuModule(m).length, 0);
         const coches = nbCoches(modules);
 
         return (
-          <div key={espace.id} className="overflow-hidden rounded-md border border-border">
+          <div key={espace.id} className="w-max min-w-full rounded-md border border-border">
             <label
-              className={`flex cursor-pointer items-center gap-3 px-4 py-3 ${espace.couleur.douce}`}
+              className={`flex cursor-pointer items-center gap-3 rounded-t-md px-4 py-3 ${espace.couleur.douce}`}
             >
               <Case
                 checked={coches === total}
@@ -122,13 +122,13 @@ export default function PermissionsMatrix({
             <table className="table-base">
               <thead>
                 <tr>
-                  <th>Module</th>
+                  <th className="sticky top-0 z-10">Module</th>
                   {ACTIONS_LISTE.map((a) => (
-                    <th key={a} className="text-center">
+                    <th key={a} className="sticky top-0 z-10 text-center">
                       {ACTIONS[a]}
                     </th>
                   ))}
-                  <th className="text-center">Tout</th>
+                  <th className="sticky top-0 z-10 text-center">Tout</th>
                 </tr>
               </thead>
               <tbody>

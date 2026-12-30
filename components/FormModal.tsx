@@ -21,6 +21,11 @@ type FormModalProps = {
   centrage?: "contenu" | "ecran";
   /** Désactive la validation native pour afficher les erreurs sous chaque champ. */
   noValidate?: boolean;
+  /**
+   * `contenu` : toute la zone centrale défile.
+   * `zones` : le contenu gère son propre défilement (en-tête et pied restent fixes).
+   */
+  defilement?: "contenu" | "zones";
   children: ReactNode;
 };
 
@@ -42,6 +47,7 @@ export default function FormModal({
   size = "md",
   centrage = "contenu",
   noValidate,
+  defilement = "contenu",
   children,
 }: FormModalProps) {
   const modaleRef = useRef<HTMLDivElement>(null);
@@ -87,9 +93,13 @@ export default function FormModal({
           role="dialog"
           aria-modal="true"
           aria-label={title}
-          className={`flex h-[100dvh] max-h-none w-full max-w-none flex-col rounded-none bg-surface shadow-2xl transition-all duration-200 sm:h-auto sm:max-h-[90vh] sm:rounded-[var(--radius-lg)] ${
-            LARGEURS[size]
-          } ${open ? "pointer-events-auto scale-100 opacity-100" : "scale-95 opacity-0"}`}
+          className={`flex w-full flex-col bg-surface shadow-2xl transition-all duration-200 ${
+            defilement === "zones"
+              ? "max-h-[calc(100dvh-2rem)] max-w-full overflow-hidden rounded-none sm:rounded-[var(--radius-lg)]"
+              : "h-[100dvh] max-h-none max-w-none rounded-none sm:h-auto sm:max-h-[90vh] sm:rounded-[var(--radius-lg)]"
+          } ${LARGEURS[size]} ${
+            open ? "pointer-events-auto scale-100 opacity-100" : "scale-95 opacity-0"
+          }`}
         >
           {open && (
             <form
@@ -116,9 +126,15 @@ export default function FormModal({
                 </button>
               </header>
 
-              <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
-                {children}
-              </div>
+              {defilement === "zones" ? (
+                <div className="min-h-0 flex-1 space-y-6 overflow-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+                  {children}
+                </div>
+              ) : (
+                <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+                  {children}
+                </div>
+              )}
 
               <footer className="grid shrink-0 grid-cols-2 gap-3 border-t border-border bg-background px-4 py-3 sm:flex sm:justify-end sm:rounded-b-[var(--radius-lg)] sm:px-6 sm:py-4">
                 <button

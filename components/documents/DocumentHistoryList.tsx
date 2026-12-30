@@ -42,6 +42,8 @@ type DocumentHistoryListProps = {
   error?: string;
   refreshKey?: number;
   onViewDocument?: (documentId: number) => Promise<void>;
+  /** Aligne les messages et le tableau sur le padding de la page, sans marge ni cadre en double. */
+  alignerPage?: boolean;
 };
 
 export default function DocumentHistoryList({
@@ -51,6 +53,7 @@ export default function DocumentHistoryList({
   error: errorProp,
   refreshKey = 0,
   onViewDocument,
+  alignerPage = false,
 }: DocumentHistoryListProps) {
   const [entriesState, setEntries] = useState<DocumentHistoryEntry[]>([]);
   const [loadingState, setLoading] = useState(Boolean(endpoint));
@@ -100,11 +103,29 @@ export default function DocumentHistoryList({
   const lignes = entries.slice((pageActuelle - 1) * pageSize, pageActuelle * pageSize);
 
   if (loading) {
-    return <p className="p-6 text-sm text-text-muted">Chargement de l’historique des documents...</p>;
+    return (
+      <p className={alignerPage ? "text-sm text-text-muted" : "p-6 text-sm text-text-muted"}>
+        Chargement de l’historique des documents...
+      </p>
+    );
   }
-  if (error) return <p className="alert-error m-6">{error}</p>;
+  if (error) {
+    return (
+      <p
+        className={
+          alignerPage ? "alert-error w-full min-w-0 break-words" : "alert-error m-6"
+        }
+      >
+        {error}
+      </p>
+    );
+  }
   if (entries.length === 0) {
-    return <p className="p-6 text-sm text-text-muted">Aucun historique de document.</p>;
+    return (
+      <p className={alignerPage ? "text-sm text-text-muted" : "p-6 text-sm text-text-muted"}>
+        Aucun historique de document.
+      </p>
+    );
   }
 
   const status = (entry: DocumentHistoryEntry, snapshot: Record<string, unknown>) => {
@@ -128,7 +149,13 @@ export default function DocumentHistoryList({
 
   return (
     <>
-      <div className="overflow-x-auto">
+      <div
+        className={
+          alignerPage
+            ? "w-full min-w-0 overflow-x-auto rounded-[var(--radius-lg)] border border-border bg-surface"
+            : "overflow-x-auto"
+        }
+      >
         <table className="table-base">
           <thead className="sticky top-0 z-10">
             <tr>
@@ -221,7 +248,11 @@ export default function DocumentHistoryList({
         </table>
       </div>
       {entries.length > pageSize && (
-        <div className="flex items-center justify-between gap-4 border-t border-border px-6 py-4">
+        <div
+          className={`flex items-center justify-between gap-4 border-t border-border ${
+            alignerPage ? "px-4 py-3" : "px-6 py-4"
+          }`}
+        >
           <p className="text-sm text-text-muted">
             {entries.length} document{entries.length > 1 ? "s" : ""}
           </p>

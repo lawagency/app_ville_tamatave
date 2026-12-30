@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { History } from "lucide-react";
-import { FilterTabs, PageHeader } from "@/components/ui";
+import { FilterTabs } from "@/components/ui";
 import DocumentsAdministratifs from "@/components/documents/DocumentsAdministratifs";
 import DocumentHistoryList from "@/components/documents/DocumentHistoryList";
 import { api } from "@/lib/api";
@@ -52,15 +52,20 @@ export default function DocumentsPage() {
     void Promise.resolve().then(charger);
   }, [charger]);
 
+  // Un seul padding de page (celui de l'espace) : tous les enfants sont w-full min-w-0,
+  // sans marge, padding horizontal ni bordure pleine largeur en double.
   return (
-    <>
-      <PageHeader
-        title="Mes documents"
-        subtitle="Consultez et transmettez les documents de votre dossier."
-      />
+    <div className="w-full min-w-0 space-y-4">
+      <div className="w-full min-w-0">
+        <h1 className="page-title">Mes documents</h1>
+        <p className="mt-1 text-sm text-text-muted">
+          Consultez et transmettez les documents de votre dossier.
+        </p>
+      </div>
 
-      <div className="mb-4">
+      <div className="w-full min-w-0">
         <FilterTabs
+          className="w-full"
           value={onglet}
           onChange={setOnglet}
           tabs={[
@@ -71,41 +76,46 @@ export default function DocumentsPage() {
       </div>
 
       {onglet === "documents" ? (
-        <div className="space-y-4">
+        <div className="w-full min-w-0 space-y-4">
           {!fiche ? (
-            <p className="card text-sm text-text-muted">Chargement de votre fiche...</p>
+            <p className="w-full min-w-0 text-sm text-text-muted">
+              Chargement de votre fiche...
+            </p>
           ) : error ? (
-            <p className="alert-error">{error}</p>
+            <p className="alert-error w-full min-w-0 break-words">{error}</p>
           ) : (
-            <>
-              <DocumentsAdministratifs
-                cible="proprietaire"
-                entityId={fiche.id}
-                entityIdentifiant={fiche.identifiant}
-                numeroIdentite={fiche.cin}
-                titre="Mes documents administratifs"
-                documentsDisponibles={documents}
-                typesDisponibles={types}
-                chargementExterne={loading}
-                soumissionProprietaire
-                onSaved={charger}
-              />
-            </>
+            <DocumentsAdministratifs
+              cible="proprietaire"
+              entityId={fiche.id}
+              entityIdentifiant={fiche.identifiant}
+              numeroIdentite={fiche.cin}
+              titre="Mes documents administratifs"
+              documentsDisponibles={documents}
+              typesDisponibles={types}
+              chargementExterne={loading}
+              soumissionProprietaire
+              onSaved={charger}
+            />
           )}
         </div>
       ) : (
-        <section className="card p-0">
-          <h2 className="flex items-center gap-2 border-b border-border p-5 font-semibold">
-            <History className="size-4 text-primary" />
-            Historique de mes documents
+        <section className="w-full min-w-0 space-y-3">
+          <h2 className="flex w-full min-w-0 items-center gap-2 font-semibold text-text-main">
+            <History className="size-4 shrink-0 text-primary" />
+            <span className="min-w-0 break-words">Historique de mes documents</span>
           </h2>
           {fiche ? (
-            <DocumentHistoryList endpoint={documentsRoutes.historiqueEntite("proprietaire", fiche.id)} />
+            <DocumentHistoryList
+              alignerPage
+              endpoint={documentsRoutes.historiqueEntite("proprietaire", fiche.id)}
+            />
           ) : (
-            <p className="p-6 text-sm text-text-muted">Chargement de votre fiche...</p>
+            <p className="w-full min-w-0 text-sm text-text-muted">
+              Chargement de votre fiche...
+            </p>
           )}
         </section>
       )}
-    </>
+    </div>
   );
 }
