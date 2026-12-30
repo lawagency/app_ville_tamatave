@@ -12,6 +12,13 @@ export const RESULTATS_CONTROLE = {
   en_verification: { label: "En vérification", tone: "muted" },
 } as const;
 
+/** Statuts d'un contrôle (valeurs de la colonne `statut`). */
+export const STATUTS_CONTROLE = {
+  en_attente: { label: "En attente", tone: "warning" },
+  traitee: { label: "Traitée", tone: "success" },
+  validee: { label: "Validée", tone: "primary" },
+} as const;
+
 export const TYPES_ANOMALIE = {
   document_manquant: "Document manquant",
   document_expire: "Document expiré",
@@ -68,4 +75,17 @@ export type Controle = {
   observations: string | null;
   immatriculation: string | null;
   chauffeur_nom: string | null;
+  // Champs complémentaires renvoyés par GET /controles/mes-controles
+  statut?: keyof typeof STATUTS_CONTROLE;
+  reference?: string | null;
+  service_rattachement?: string | null;
+  suites_donnees?: string | null;
+  latitude?: string | number | null;
+  longitude?: string | number | null;
+  hors_ligne?: boolean;
+  date_synchronisation?: string | null;
+  created_at?: string;
+  updated_at?: string;
+  vehicule_identifiant?: string | null;
+  chauffeur_prenom?: string | null;
 };

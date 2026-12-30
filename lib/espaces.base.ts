@@ -211,9 +211,8 @@ export const ESPACE_PROPRIETAIRE: Espace = {
     {
       href: "/proprietaire/espace/controles",
       label: "Mes contrôles",
-      icon: ClipboardCheck,
+      icon: QrCode,
       module: "mes_controles",
-      masquerNavigation: true,
     },
   ],
 };
