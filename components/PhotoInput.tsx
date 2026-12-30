@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Trash2, UserRound, type LucideIcon } from "lucide-react";
 import { toast } from "@/stores";
 
@@ -16,6 +16,8 @@ type PhotoInputProps = {
   aide?: string;
   /** Icône quand il n'y a pas encore de photo. */
   icon?: LucideIcon;
+  /** Cercle centré au-dessus des boutons. */
+  centre?: boolean;
 };
 
 /** Photo ronde (identité, véhicule) : aperçu, choix ou glisser-déposer. */
@@ -25,8 +27,10 @@ export default function PhotoInput({
   onChange,
   aide = "Photo d'identité, JPEG, PNG ou WebP.",
   icon: Icon = UserRound,
+  centre,
 }: PhotoInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [urlCassee, setUrlCassee] = useState<string | null>(null);
   const apercu = useMemo(() => (fichier ? URL.createObjectURL(fichier) : null), [fichier]);
 
   // Libère l'URL temporaire quand le fichier change ou que le champ disparaît
@@ -47,9 +51,14 @@ export default function PhotoInput({
   }
 
   const affichee = fichier ? apercu : actuelle;
+  const imageValide = !!affichee && urlCassee !== affichee;
 
   return (
-    <div className="flex items-center gap-4">
+    <div
+      className={
+        centre ? "flex flex-col items-center gap-3 text-center" : "flex items-center gap-4"
+      }
+    >
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
@@ -61,9 +70,14 @@ export default function PhotoInput({
         className="group relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-border bg-background text-text-muted transition-colors hover:border-primary"
         aria-label="Choisir une photo"
       >
-        {affichee ? (
+        {imageValide ? (
           // eslint-disable-next-line @next/next/no-img-element -- aperçu local ou image de l'API
-          <img src={affichee} alt="Photo" className="size-full object-cover" />
+          <img
+            src={affichee}
+            alt=""
+            onError={() => setUrlCassee(affichee)}
+            className="size-full object-cover object-center"
+          />
         ) : (
           <Icon className="size-10" strokeWidth={1.5} />
         )}
@@ -73,7 +87,7 @@ export default function PhotoInput({
       </button>
 
       <div className="space-y-2">
-        <div className="flex flex-nowrap gap-2">
+        <div className={`flex flex-nowrap gap-2 ${centre ? "justify-center" : ""}`}>
           <button
             type="button"
             onClick={() => inputRef.current?.click()}

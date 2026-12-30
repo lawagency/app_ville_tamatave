@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, Info, Pencil, Plus, Siren, UserCog } from "lucide-react";
+import { CircleX, Eye, Info, Pencil, Plus, Siren, Tag, UserCog } from "lucide-react";
 import { RowActions } from "@/components/ui";
-import TableVehicules from "@/components/vehicules/TableVehicules";
+import ListeMesVehicules from "@/components/vehicules/ListeMesVehicules";
 import VehiculeFormModal from "@/components/vehicules/VehiculeFormModal";
 import { AttribuerChauffeurModal } from "@/components/vehicules/VehiculeModals";
 import MiseEnVenteModal from "@/components/ventes-vehicules/MiseEnVenteModal";
@@ -86,6 +86,21 @@ export default function MesVehiculesPage() {
   }
 
   const ficheDe = (v: Vehicule) => `/proprietaire/espace/vehicules/${v.id}`;
+  const venteActiveDe = (v: Vehicule) =>
+    ventes.find(
+      (vente) =>
+        vente.vehicule_id === v.id &&
+        ["en_vente", "en_attente"].includes(statutVente(vente) ?? ""),
+    );
+  const boutonAjouter = droits?.creer && (
+    <button
+      onClick={() => setModale({ type: "formulaire", vehicule: null })}
+      className="btn-primary flex w-full items-center justify-center gap-2 lg:w-auto"
+    >
+      <Plus className="size-4 shrink-0" />
+      Ajouter un véhicule
+    </button>
+  );
 
   if (!voit) {
     return (
@@ -97,97 +112,90 @@ export default function MesVehiculesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-primary">Mes véhicules</h1>
           <p className="mt-1 text-text-muted">
             Les véhicules enregistrés à votre nom et leur chauffeur.
           </p>
         </div>
-        {droits?.creer && (
-          <button
-            onClick={() => setModale({ type: "formulaire", vehicule: null })}
-            className="btn-primary flex items-center gap-2"
-          >
-            <Plus className="size-4" />
-            Ajouter un véhicule
-          </button>
-        )}
+        {boutonAjouter}
       </div>
 
-      <TableVehicules
+      <ListeMesVehicules
         loading={vehicules.loading}
         error={vehicules.error}
         rows={vehicules.items}
         lien={ficheDe}
         lienChauffeur={(id) => `/proprietaire/espace/chauffeurs/${id}`}
-        masquer={["proprietaire"]}
         ventesActives={venteStatuts}
-        actions={(v) => {
-          const venteActive = ventes.find(
-            (vente) =>
-              vente.vehicule_id === v.id &&
-              ["en_vente", "en_attente"].includes(statutVente(vente) ?? ""),
-          );
-          return (
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              {peutVendre && !venteActive && !v.est_a_vendre && !v.est_vendu && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setVehiculeAMettreEnVente(v);
-                  }}
-                  className="btn-primary whitespace-nowrap"
-                >
-                  Mettre en vente
-                </button>
-              )}
-              {peutModifierVente && venteActive && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setVenteAAnnuler(venteActive);
-                  }}
-                  className="btn-danger whitespace-nowrap"
-                >
-                  Annuler la vente
-                </button>
-              )}
-              <RowActions
-                actions={[
-                  { label: "Voir la fiche", icon: Eye, onClick: () => router.push(ficheDe(v)) },
-                  {
-                    label: "Modifier",
-                    icon: Pencil,
-                    visible: droits?.modifier === true,
-                    onClick: () => setModale({ type: "formulaire", vehicule: v }),
-                  },
-                  {
-                    label: v.chauffeur_actuel_id
-                      ? "Changer de chauffeur"
-                      : "Attribuer un chauffeur",
-                    icon: UserCog,
-                    visible: droits?.modifier === true,
-                    onClick: () => setModale({ type: "chauffeur", vehicule: v }),
-                  },
-                  {
-                    label: "Signaler comme volé",
-                    icon: Siren,
-                    variant: "danger",
-                    visible: !v.est_vole,
-                    onClick: () => setVehiculeAVoler(v),
-                  },
-                ]}
-              />
-            </div>
-          );
+        boutonAjouter={boutonAjouter}
+        menu={(v) => (
+          <RowActions
+            actions={[
+              { label: "Voir la fiche", icon: Eye, onClick: () => router.push(ficheDe(v)) },
+              {
+                label: "Modifier",
+                icon: Pencil,
+                visible: droits?.modifier === true,
+                onClick: () => setModale({ type: "formulaire", vehicule: v }),
+              },
+              {
+                label: v.chauffeur_actuel_id
+                  ? "Changer de chauffeur"
+                  : "Attribuer un chauffeur",
+                icon: UserCog,
+                visible: droits?.modifier === true,
+                onClick: () => setModale({ type: "chauffeur", vehicule: v }),
+              },
+              {
+                label: "Signaler comme volé",
+                icon: Siren,
+                variant: "danger",
+                visible: !v.est_vole,
+                onClick: () => setVehiculeAVoler(v),
+              },
+            ]}
+          />
+        )}
+        vente={(v) => {
+          const venteActive = venteActiveDe(v);
+          if (peutVendre && !venteActive && !v.est_a_vendre && !v.est_vendu) {
+            return (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setVehiculeAMettreEnVente(v);
+                }}
+                className="btn-ghost inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap lg:min-h-0 lg:w-auto"
+              >
+                <Tag className="size-4 shrink-0" />
+                Mettre en vente
+              </button>
+            );
+          }
+          if (peutModifierVente && venteActive) {
+            return (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setVenteAAnnuler(venteActive);
+                }}
+                className="btn-danger inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap lg:min-h-0 lg:w-auto"
+              >
+                <CircleX className="size-4 shrink-0" />
+                Annuler la vente
+              </button>
+            );
+          }
+          return null;
         }}
       />
 
       {ventesError && <p className="alert-error">{ventesError}</p>}
-      <p className="flex items-start gap-2 text-sm text-text-muted">
+      <p className="flex items-start gap-2 text-xs text-text-muted sm:text-sm">
         <Info className="mt-0.5 size-4 shrink-0" />
         Un véhicule ajouté apparaît « En vérification » jusqu&apos;à ce que la mairie le valide. Le
         statut et l&apos;autorisation de circuler sont décidés par la mairie.

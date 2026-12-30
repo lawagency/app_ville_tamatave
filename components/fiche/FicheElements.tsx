@@ -86,9 +86,17 @@ export function Info({
 }
 
 /** Case du résumé sous l'en-tête de la fiche. */
-export function Resume({ label, children }: { label: string; children: ReactNode }) {
+export function Resume({
+  label,
+  children,
+  className = "",
+}: {
+  label: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <div>
+    <div className={className}>
       <dt className="text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</dt>
       <dd className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">{children}</dd>
     </div>
@@ -122,16 +130,23 @@ export function OngletsFiche<K extends string>({
   onglets,
   value,
   onChange,
+  repartir = false,
 }: {
   onglets: OngletFiche<K>[];
   value: K;
   onChange: (key: K) => void;
+  /** Mobile : onglets de largeur égale, texte sur deux lignes si besoin. */
+  repartir?: boolean;
 }) {
   return (
     // Ligne du bas en ombre intérieure : le soulignement de l'onglet actif passe dessus
     // sans déborder (sinon overflow-x-auto fait apparaître un défilement vertical)
     <nav
-      className="flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-border)]"
+      className={
+        repartir
+          ? "grid grid-cols-2 gap-1 shadow-[inset_0_-1px_0_var(--color-border)] sm:flex sm:overflow-x-auto sm:overflow-y-hidden"
+          : "flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-border)]"
+      }
       role="tablist"
     >
       {onglets.map(({ key, label, icon: Icon, count, bientot }) => {
@@ -145,13 +160,17 @@ export function OngletsFiche<K extends string>({
             title={bientot ? "Bientôt disponible" : undefined}
             onClick={() => onChange(key)}
             className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+              repartir
+                ? "min-w-0 justify-center px-2 text-center text-xs leading-tight sm:px-4 sm:text-sm"
+                : ""
+            } ${
               actif
                 ? "border-primary text-primary"
                 : "border-transparent text-text-muted hover:text-text-main"
             }`}
           >
-            <Icon className="size-4" />
-            {label}
+            <Icon className="size-4 shrink-0" />
+            <span className="min-w-0 break-words">{label}</span>
             {count !== undefined && (
               <span
                 className={`min-w-6 rounded-sm px-1.5 py-0.5 text-center text-xs font-bold ${

@@ -8,12 +8,19 @@ type Props = {
   /** URL de la photo ; sans photo, l'aperçu s'affiche sans clic possible. */
   src: string | null;
   alt: string;
-  /** Miniature affichée dans la page (avatar…). */
+  /** Miniature affichée dans la page (avatar rond ou vignette rectangulaire). */
   children: ReactNode;
+  /** Forme de la miniature ; `rectangle` pour une vignette de véhicule. */
+  forme?: "ronde" | "rectangle";
 };
 
 /** Miniature cliquable qui ouvre la photo en grand, par-dessus la page. */
-export default function PhotoAgrandie({ src, alt, children }: Props) {
+export default function PhotoAgrandie({
+  src,
+  alt,
+  children,
+  forme = "ronde",
+}: Props) {
   const [ouverte, setOuverte] = useState(false);
 
   useEffect(() => {
@@ -29,6 +36,8 @@ export default function PhotoAgrandie({ src, alt, children }: Props) {
   }, [ouverte]);
 
   if (!src) return <>{children}</>;
+  const arrondi =
+    forme === "rectangle" ? "rounded-[var(--radius-md)]" : "rounded-full";
 
   return (
     <>
@@ -37,10 +46,12 @@ export default function PhotoAgrandie({ src, alt, children }: Props) {
         onClick={() => setOuverte(true)}
         title="Agrandir la photo"
         aria-label={`Agrandir la photo de ${alt}`}
-        className="group relative shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className={`group relative shrink-0 ${arrondi} focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
       >
         {children}
-        <span className="absolute inset-0 flex items-center justify-center rounded-full bg-slate-950/50 text-white opacity-0 transition-opacity group-hover:opacity-100">
+        <span
+          className={`absolute inset-0 flex items-center justify-center overflow-hidden ${arrondi} bg-slate-950/50 text-white opacity-0 transition-opacity group-hover:opacity-100`}
+        >
           <ZoomIn className="size-5" />
         </span>
       </button>

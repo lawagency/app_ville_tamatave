@@ -19,10 +19,12 @@ type FormModalProps = {
   size?: "sm" | "md" | "lg";
   /** `ecran` : pages sans menu latéral (plateforme propriétaire). */
   centrage?: "contenu" | "ecran";
+  /** Désactive la validation native pour afficher les erreurs sous chaque champ. */
+  noValidate?: boolean;
   children: ReactNode;
 };
 
-const LARGEURS = { sm: "max-w-lg", md: "max-w-2xl", lg: "max-w-4xl" };
+const LARGEURS = { sm: "sm:max-w-lg", md: "sm:max-w-2xl", lg: "sm:max-w-4xl" };
 
 /**
  * Formulaire de création / modification, utilisé partout : modale centrée sur la zone
@@ -39,6 +41,7 @@ export default function FormModal({
   formKey,
   size = "md",
   centrage = "contenu",
+  noValidate,
   children,
 }: FormModalProps) {
   const modaleRef = useRef<HTMLDivElement>(null);
@@ -73,10 +76,10 @@ export default function FormModal({
         }`}
       />
 
-      {/* Centrée sur la zone à droite du menu latéral */}
+      {/* Mobile : plein écran. À partir de sm : centrée sur la zone à droite du menu latéral */}
       <div
-        className={`pointer-events-none fixed inset-y-0 right-0 z-50 flex items-center justify-center p-6 ${
-          centrage === "ecran" ? "left-0" : sidebarCollapsed ? "left-20" : "left-60"
+        className={`pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-6 ${
+          centrage === "ecran" ? "" : sidebarCollapsed ? "lg:left-20" : "lg:left-60"
         }`}
       >
         <div
@@ -84,35 +87,53 @@ export default function FormModal({
           role="dialog"
           aria-modal="true"
           aria-label={title}
-          className={`flex max-h-full w-full flex-col rounded-lg bg-surface shadow-2xl transition-all duration-200 ${
+          className={`flex h-[100dvh] max-h-none w-full max-w-none flex-col rounded-none bg-surface shadow-2xl transition-all duration-200 sm:h-auto sm:max-h-[90vh] sm:rounded-[var(--radius-lg)] ${
             LARGEURS[size]
           } ${open ? "pointer-events-auto scale-100 opacity-100" : "scale-95 opacity-0"}`}
         >
           {open && (
-            <form key={formKey} onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
-              <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
-                <div>
-                  <h2 className="text-lg font-bold text-primary">{title}</h2>
-                  {subtitle && <p className="mt-0.5 text-sm text-text-muted">{subtitle}</p>}
+            <form
+              key={formKey}
+              onSubmit={onSubmit}
+              noValidate={noValidate}
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-4 py-3 sm:gap-4 sm:px-6 sm:py-5">
+                <div className="min-w-0 flex-1">
+                  <h2 className="truncate text-lg font-bold text-primary">{title}</h2>
+                  {subtitle && (
+                    <p className="mt-0.5 break-words text-sm text-text-muted">{subtitle}</p>
+                  )}
                 </div>
                 <button
                   type="button"
                   onClick={onClose}
                   disabled={pending}
-                  className="icon-btn -mr-2"
+                  className="icon-btn -mr-2 shrink-0"
                   aria-label="Fermer"
                 >
                   <X className="size-5" />
                 </button>
               </header>
 
-              <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">{children}</div>
+              <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+                {children}
+              </div>
 
-              <footer className="flex justify-end gap-3 rounded-b-lg border-t border-border bg-background px-6 py-4">
-                <button type="button" onClick={onClose} disabled={pending} className="btn-ghost">
+              <footer className="grid shrink-0 grid-cols-2 gap-3 border-t border-border bg-background px-4 py-3 sm:flex sm:justify-end sm:rounded-b-[var(--radius-lg)] sm:px-6 sm:py-4">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  disabled={pending}
+                  className="btn-ghost w-full sm:w-auto"
+                >
                   Annuler
                 </button>
-                <LoadingButton type="submit" loading={pending} className="btn-primary">
+                <LoadingButton
+                  type="submit"
+                  loading={pending}
+                  className="btn-primary w-full sm:w-auto"
+                >
                   {submitLabel}
                 </LoadingButton>
               </footer>

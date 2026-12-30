@@ -38,6 +38,7 @@ export const MODULES = {
   mes_chauffeurs: "Mes chauffeurs",
   mes_vehicules: "Mes véhicules",
   mes_documents: "Mes documents",
+  mes_controles: "Mes contrôles",
   mes_ventes: "Ventes de véhicules",
   ventes_vehicules: "Ventes de véhicules (mairie)",
   alertes: "Alertes et notifications",
@@ -53,6 +54,7 @@ export const MODULES_ESPACE_PROPRIETAIRE: string[] = [
   "mes_chauffeurs",
   "mes_vehicules",
   "mes_documents",
+  "mes_controles",
   "mes_ventes",
 ];
 
@@ -86,6 +88,7 @@ const ACTIONS_SPECIFIQUES: Partial<Record<ModuleCode, ActionCode[]>> = {
   mon_profil: ["voir"],
   mon_vehicule: ["voir"],
   mes_documents_chauffeur: ["voir"],
+  mes_controles: ["voir"],
   // Mise sur liste noire / retrait (`chauffeurs.blacklister`)
   chauffeurs: [...ACTIONS_DE_BASE, "blacklister"],
   // Recherche / signalement de vol depuis l'espace terrain

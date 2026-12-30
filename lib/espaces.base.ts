@@ -208,6 +208,13 @@ export const ESPACE_PROPRIETAIRE: Espace = {
       icon: FileText,
       module: "mes_documents",
     },
+    {
+      href: "/proprietaire/espace/controles",
+      label: "Mes contrôles",
+      icon: ClipboardCheck,
+      module: "mes_controles",
+      masquerNavigation: true,
+    },
   ],
 };
 

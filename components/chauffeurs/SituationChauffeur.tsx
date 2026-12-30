@@ -11,9 +11,16 @@ import {
 import { toast, useChauffeursStore, useMesChauffeursStore } from "@/stores";
 import { nomChauffeur } from "./ChauffeurStatutModals";
 
+/** Couleur pleine du bouton actif, avec le token de sa situation. */
+const REMPLI: Record<StatutProfessionnel, string> = {
+  actif: "bg-secondary text-white dark:text-background",
+  inactif: "bg-text-muted text-background",
+  suspendu: "bg-danger text-white dark:text-background",
+};
+
 /**
  * Situation de travail d'un chauffeur : gérée par son propriétaire depuis son espace,
- * ou par la mairie au guichet. Liste déroulante si `modifiable` ; la liste noire prime.
+ * ou par la mairie au guichet. Trois boutons collés si `modifiable` ; la liste noire prime.
  */
 export default function SituationChauffeur({
   chauffeur: c,
@@ -60,20 +67,31 @@ export default function SituationChauffeur({
   }
 
   return (
-    <select
+    <div
+      role="group"
       aria-label={`Situation de ${nomChauffeur(c)}`}
-      value={c.statut_professionnel}
-      disabled={enCours}
-      // Le clic ne doit pas ouvrir la fiche quand la liste est dans une ligne cliquable
       onClick={(e) => e.stopPropagation()}
-      onChange={(e) => changer(e.target.value as StatutProfessionnel)}
-      className="rounded-md border border-border bg-surface px-2 py-1 text-sm font-semibold"
+      className="flex w-full overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface sm:w-auto"
     >
-      {(Object.keys(STATUTS_PROFESSIONNELS) as StatutProfessionnel[]).map((s) => (
-        <option key={s} value={s}>
-          {STATUTS_PROFESSIONNELS[s].label}
-        </option>
-      ))}
-    </select>
+      {(Object.keys(STATUTS_PROFESSIONNELS) as StatutProfessionnel[]).map((s) => {
+        const actif = c.statut_professionnel === s;
+        return (
+          <button
+            key={s}
+            type="button"
+            onClick={() => changer(s)}
+            disabled={enCours}
+            aria-pressed={actif}
+            className={`min-h-11 flex-1 border-r border-border px-2 text-xs font-semibold transition-colors last:border-r-0 disabled:cursor-wait disabled:opacity-60 sm:min-h-9 sm:flex-none sm:px-3 ${
+              actif
+                ? REMPLI[s]
+                : "bg-surface text-text-main hover:bg-primary/5 hover:text-primary"
+            }`}
+          >
+            {STATUTS_PROFESSIONNELS[s].label}
+          </button>
+        );
+      })}
+    </div>
   );
 }

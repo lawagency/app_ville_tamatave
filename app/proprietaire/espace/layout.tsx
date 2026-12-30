@@ -10,7 +10,8 @@ const LIENS: LienEspace[] = [
   { href: "/proprietaire/espace", label: "Tableau de bord", icon: LayoutDashboard },
   { href: "/proprietaire/espace/profil", label: "Mon profil", icon: UserRound },
   // Modules accordés au rôle propriétaire dans la page Rôles (Mes chauffeurs, Mes véhicules)
-  ...ESPACE_PROPRIETAIRE.links,
+  // Les modules de la matrice sans page encore ouverte restent hors du menu.
+  ...ESPACE_PROPRIETAIRE.links.filter((l) => !l.masquerNavigation),
   { href: "#controles", label: "Mes contrôles", icon: QrCode, bientot: true },
 ];
 

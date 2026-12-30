@@ -55,7 +55,7 @@ function FormatInput({
         aria-invalid={!!erreur}
         className={`input-field font-mono tracking-wide ${erreur ? "border-danger" : ""}`}
       />
-      {erreur && <span className="mt-1 block text-xs text-danger">{erreur}</span>}
+      {erreur && <span className="mt-1 block break-words text-xs text-danger">{erreur}</span>}
     </>
   );
 }

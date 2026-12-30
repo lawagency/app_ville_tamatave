@@ -178,7 +178,7 @@ export default function VehiculeFormModal({
       }
       onClose={onClose}
       onSubmit={onSubmit}
-      submitLabel={editing ? "Enregistrer" : "Enregistrer le véhicule"}
+      submitLabel={editing ? "Enregistrer" : "Enregistrer"}
       pending={enregistrement.pending}
       formKey={editing?.id ?? "nouveau"}
     >
